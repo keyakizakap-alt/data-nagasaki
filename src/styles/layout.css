@@ -104,6 +104,17 @@ body.is-exploring main .step--last .panel {
   letter-spacing: 0.1em;
 }
 
+.masthead__tools {
+  display: flex;
+  gap: var(--space-2);
+}
+
+.tool--link {
+  display: inline-flex;
+  align-items: center;
+  text-decoration: none;
+}
+
 .tool:hover {
   border-color: color-mix(in srgb, var(--scene-fg) 80%, transparent);
 }
@@ -391,4 +402,16 @@ body.is-paper {
   --border: rgba(244, 242, 234, 0.16);
   --border-strong: rgba(244, 242, 234, 0.42);
   color: var(--scene-fg);
+}
+
+/* 幅の狭い端末では、ヘッダーの副題を隠してボタンを 1 行に保つ */
+@media (max-width: 420px) {
+  .masthead__title span {
+    display: none;
+  }
+}
+
+.masthead__title,
+.tool {
+  white-space: nowrap;
 }

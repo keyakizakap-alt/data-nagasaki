@@ -1,7 +1,7 @@
 import { setTerrainMeta, type TerrainMeta } from '../geo/projection';
 import type { CensusData, FisheriesData, GeoData, PopulationMeta } from './types';
 
-const BASE = `${import.meta.env.BASE_URL}data/`;
+export const BASE = `${import.meta.env.BASE_URL}data/`;
 
 type Progress = (loaded: number, label: string) => void;
 
@@ -31,7 +31,7 @@ async function fetchBlob(url: string): Promise<Blob> {
 }
 
 /** PNG を色変換なしで画素値のまま読む（標高などの数値を埋め込んだ画像用） */
-async function loadRaw(url: string): Promise<RawImage> {
+export async function loadRaw(url: string): Promise<RawImage> {
   const blob = await fetchBlob(url);
   const bmp = await createImageBitmap(blob, { colorSpaceConversion: 'none', premultiplyAlpha: 'none' });
   const canvas = document.createElement('canvas');
@@ -54,7 +54,7 @@ function loadImage(url: string): Promise<HTMLImageElement> {
   });
 }
 
-async function json<T>(url: string): Promise<T> {
+export async function json<T>(url: string): Promise<T> {
   const r = await fetch(url);
   if (!r.ok) throw new Error(`${url}: ${r.status}`);
   return r.json() as Promise<T>;
