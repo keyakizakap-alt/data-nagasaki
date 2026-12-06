@@ -1,0 +1,180 @@
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>点の長崎 — 1,230,160人を1人1点で並べる</title>
+    <meta name="description" content="長崎県に住む人と同じ数の点が、地形になり、魚になり、漁獲量のグラフになり、町へ帰り、そして消えていく。国土交通省・総務省・農林水産省・国土地理院の公開データによる点群のデータストーリー。" />
+    <meta name="theme-color" content="#121211" media="(prefers-color-scheme: dark)" />
+    <meta name="theme-color" content="#fbfbf9" media="(prefers-color-scheme: light)" />
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23121211'/%3E%3Cg fill='%23ecebe6'%3E%3Ccircle cx='9' cy='12' r='1.6'/%3E%3Ccircle cx='15' cy='9' r='1.6'/%3E%3Ccircle cx='21' cy='14' r='1.6'/%3E%3Ccircle cx='12' cy='19' r='1.6'/%3E%3C/g%3E%3Ccircle cx='21' cy='22' r='1.6' fill='%23ff6a4d'/%3E%3C/svg%3E" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..800&family=Zen+Kaku+Gothic+New:wght@400;500;700&display=swap" rel="stylesheet" />
+    <script>
+      (function () {
+        try {
+          var t = localStorage.getItem('theme');
+          if (t === 'light' || t === 'dark') document.documentElement.dataset.theme = t;
+        } catch (e) {}
+      })();
+    </script>
+  </head>
+  <body class="pt">
+    <!--
+      VOICE    計測の記録者として静かに。数字と固有名詞だけで語る
+      IDEA     点群スキャナと計測ログ。画面の点は 1 点 = 1 人
+      PICTURE  123 万点の点群でできた長崎県が画面の 55% を占める
+      COLOUR / TYPE  C-01 赤字：白い点（ライトは墨の点）に、消える人だけ赤。T-01 精密：Archivo の字幅軸で計測値、Zen Kaku Gothic New で和文
+      LAYOUT   12 カラム。文章は 1〜4 列目、巨大な数字を左下、上下の端に 1px 罫の計測ログ
+    -->
+    <div class="pt-loader" id="loader" role="status" aria-live="polite">
+      <p class="pt-loader__count"><span id="loader-count">0</span><small>点</small></p>
+      <p class="pt-loader__note" id="loader-note">データを読み込んでいます</p>
+      <div class="pt-loader__bar"><span id="loader-bar"></span></div>
+    </div>
+
+    <canvas id="stage" aria-hidden="true"></canvas>
+    <div class="pt-labels" id="labels" aria-hidden="true"></div>
+
+    <header class="pt-top">
+      <a class="pt-top__title" href="#top">点の長崎<span>1点＝<b id="ratio">1</b>人</span></a>
+      <div class="pt-top__tools">
+        <a class="pt-link" href="./">写真の地形で読む版</a>
+        <button class="pt-tool" id="theme-toggle" type="button" aria-label="表示テーマを切り替える">
+          <span id="theme-label">自動</span>
+        </button>
+      </div>
+    </header>
+
+    <div class="pt-log" aria-hidden="true">
+      <span><i>N</i><b id="log-n">0</b></span>
+      <span><i>YEAR</i><b id="log-year">2025</b></span>
+      <span class="pt-log__coord"><i>LAT</i><b id="log-lat">—</b></span>
+      <span class="pt-log__coord"><i>LON</i><b id="log-lon">—</b></span>
+      <span class="pt-log__time"><i>T</i><b id="log-time">00:00.0</b></span>
+      <span class="pt-log__bar"><span id="log-progress"></span></span>
+    </div>
+
+    <main id="top">
+      <section class="pt-step pt-step--hero" data-step="hero">
+        <div class="pt-copy">
+          <p class="pt-kicker">長崎県　2025年</p>
+          <p class="pt-poster" data-count="1230160">1,230,160</p>
+          <h1 class="pt-h">この画面の点は、長崎に住む人と同じ数だけある。</h1>
+          <p class="pt-body">国土交通省の500mメッシュ別将来推計人口（2025年）を、1人を1つの点にして並べました。スクロールすると、同じ点が地形になり、魚になり、グラフになり、町へ帰り、そして消えていきます。</p>
+          <p class="pt-note">2025年10月1日の国勢調査では1,232,040人。推計との差は0.15%です。<span class="pt-ratio-note" hidden>この端末では負荷を抑えるため、1点＝<b class="js-ratio">4</b>人で描いています。</span></p>
+        </div>
+      </section>
+
+      <section class="pt-step" data-step="terrain-1">
+        <div class="pt-copy">
+          <p class="pt-kicker"><b>01</b>地形</p>
+          <h2 class="pt-h">点を陸地に同じ密度で撒くと、長崎県の形が浮かぶ。</h2>
+          <p class="pt-poster pt-poster--md">1,479<small>島</small></p>
+          <p class="pt-body">県内の陸地に点を一様に置き、国土地理院の標高で持ち上げました。1点がおよそ<b id="m2-per-point">3,400</b>m²の土地を受け持ちます。点が途切れるところが海岸線で、その長さは4,167km。島の数1,479は全国最多です。</p>
+          <p class="pt-src">出典：国土地理院「地理院タイル（標高）」「日本の島の数（令和5年公表）」、国土交通省「海岸統計」（二次資料による）</p>
+        </div>
+      </section>
+
+      <section class="pt-step" data-step="terrain-2">
+        <div class="pt-copy">
+          <p class="pt-kicker"><b>01</b>地形</p>
+          <h2 class="pt-h">いちばん高い点は、<br>雲仙岳の平成新山。</h2>
+          <p class="pt-poster pt-poster--md">1,483<small>m</small></p>
+          <p class="pt-body">点は高いところほど濃く描いています。県の陸地の54.8%が傾斜8度以上で、平らな場所はわずかです。</p>
+          <p class="pt-src">出典：国土地理院「日本の主な山岳標高」。傾斜の割合は標高タイル（約127m格子）から本サイトが算出</p>
+        </div>
+      </section>
+
+      <section class="pt-step" data-step="sea-1">
+        <div class="pt-copy">
+          <p class="pt-kicker"><b>02</b>海</p>
+          <h2 class="pt-h">同じ点が、海へ入って魚になる。</h2>
+          <p class="pt-poster pt-poster--md">297,100<small>t</small></p>
+          <p class="pt-body">2024年の長崎県の海面漁業の漁獲量は全国2位。点を魚種ごとの漁獲量の割合で群れに分けました。1点はおよそ<b id="kg-per-point">240</b>kg。いちばん大きな帯はサバ類の94,444t、球になって回るのはマイワシの67,321tです。</p>
+          <p class="pt-note">群れの位置と泳ぎ方は図解で、実際の漁場ではありません。</p>
+          <p class="pt-src">出典：農林水産省「令和6年 海面漁業生産統計調査」</p>
+        </div>
+      </section>
+
+      <section class="pt-step" data-step="sea-2">
+        <div class="pt-copy">
+          <p class="pt-kicker"><b>02</b>海</p>
+          <h2 class="pt-h">1979年、漁獲量はいまの3倍あった。</h2>
+          <p class="pt-poster pt-poster--md">953,251<small>t</small></p>
+          <p class="pt-body">1957〜2024年の漁獲量を、点の数で積み上げた面グラフです。1点はおよそ<b id="t-per-point">28</b>t。2024年の297,100tは、ピークだった1979年の31%にあたります。</p>
+          <p class="pt-src">出典：農林水産省「海面漁業生産統計調査」累年統計・各年確報</p>
+        </div>
+      </section>
+
+      <section class="pt-step" data-step="people-1">
+        <div class="pt-copy">
+          <p class="pt-kicker"><b>03</b>人</p>
+          <h2 class="pt-h">点が、住んでいる場所へ帰る。</h2>
+          <p class="pt-poster pt-poster--md">8,630<small>区画</small></p>
+          <p class="pt-body">人が住む500m四方の区画ごとに、住む人の数だけ点を柱に詰めました。柱の太さはどこも同じで、高さが人数を表します。いちばん高い柱には約4,056人が住んでいます。</p>
+          <p class="pt-src">出典：国土交通省「国土数値情報 500mメッシュ別将来推計人口（R6国政局推計）」</p>
+        </div>
+      </section>
+
+      <section class="pt-step" data-step="people-2">
+        <div class="pt-copy">
+          <p class="pt-kicker"><b>03</b>人</p>
+          <h2 class="pt-h">長崎市に、県の人口の31%が住む。</h2>
+          <p class="pt-poster pt-poster--md">382,393<small>人</small></p>
+          <p class="pt-body">港を囲む斜面に沿って細い柱が並ぶのは、坂の上まで家が建ち並ぶからです。</p>
+          <p class="pt-src">出典：総務省統計局「令和7年国勢調査 人口等基本集計」</p>
+        </div>
+      </section>
+
+      <section class="pt-step" data-step="future-1">
+        <div class="pt-copy">
+          <p class="pt-kicker"><b>04</b>未来</p>
+          <h2 class="pt-h">2050年。減る人の数だけ、点が赤くなって海へ沈む。</h2>
+          <p class="pt-poster pt-poster--md pt-poster--accent">868,817<small>人</small></p>
+          <p class="pt-body">国土交通省の推計で、区画ごとに減る人の分だけ点を消していきます。どの区画から先に減るかも推計どおりです。</p>
+          <p class="pt-note">推計で人口が増える区画もありますが、点は足していません。</p>
+          <p class="pt-src">出典：国土交通省「国土数値情報 500mメッシュ別将来推計人口（R6国政局推計）」</p>
+        </div>
+      </section>
+
+      <section class="pt-step" data-step="future-2">
+        <div class="pt-copy">
+          <p class="pt-kicker"><b>04</b>未来</p>
+          <h2 class="pt-h">2070年、点はほぼ半分になる。</h2>
+          <p class="pt-poster pt-poster--md pt-poster--accent" id="future-pop">625,298<small>人</small></p>
+          <p class="pt-body">2025年の1,230,160人のうち、49%にあたる約60万人分の点が消えます。年を動かして、どこから消えるかを確かめられます。</p>
+          <div class="pt-year">
+            <label for="year-input">年</label>
+            <input id="year-input" type="range" min="2025" max="2070" step="1" value="2070" />
+            <output id="year-output" for="year-input">2070</output>
+          </div>
+        </div>
+      </section>
+
+      <section class="pt-step pt-step--end" data-step="end">
+        <div class="pt-copy">
+          <p class="pt-kicker"><b>05</b>残る光</p>
+          <h2 class="pt-h">地図を動かして、どこの光が残るかを見る。</h2>
+          <button class="pt-button" id="explore-toggle" type="button" aria-pressed="false">地図を自由に動かす</button>
+          <p class="pt-note" id="explore-help">ドラッグで移動、ホイールやピンチで拡大、右ドラッグ（2本指）で回転します。</p>
+        </div>
+      </section>
+
+      <section class="pt-sources" id="sources" aria-labelledby="sources-title">
+        <h2 class="pt-sources__title" id="sources-title">出典</h2>
+        <ol class="pt-sources__list">
+          <li>国土交通省「国土数値情報 500mメッシュ別将来推計人口（R6国政局推計）」 <a href="https://nlftp.mlit.go.jp/ksj/gml/datalist/KsjTmplt-mesh500r6.html">nlftp.mlit.go.jp</a></li>
+          <li>総務省統計局「令和7年国勢調査 人口等基本集計」 <a href="https://www.e-stat.go.jp/stat-search/files?page=1&amp;layout=datalist&amp;lid=000001491012">e-stat.go.jp</a></li>
+          <li>農林水産省「海面漁業生産統計調査」（令和6年・累年統計） <a href="https://www.e-stat.go.jp/stat-search/files?page=1&amp;toukei=00500216&amp;tstat=000001015174">e-stat.go.jp</a></li>
+          <li>国土地理院「地理院タイル（標高）」「日本の島の数」「日本の主な山岳標高」 <a href="https://maps.gsi.go.jp/development/ichiran.html">maps.gsi.go.jp</a></li>
+          <li>国土交通省「国土数値情報 行政区域データ（2026年）」 <a href="https://nlftp.mlit.go.jp/ksj/gml/datalist/KsjTmplt-N03-2026.html">nlftp.mlit.go.jp</a></li>
+        </ol>
+        <p class="pt-sources__more">取得日：2026年12月6日。数値の扱いと注意点の詳細は<a href="./#sources">写真の地形で読む版の出典一覧</a>にあります。</p>
+      </section>
+    </main>
+
+    <script type="module" src="/src/point/main.ts"></script>
+  </body>
+</html>

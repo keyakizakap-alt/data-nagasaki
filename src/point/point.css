@@ -1,0 +1,630 @@
+/* 点の長崎：C-01「赤字」×T-01「精密」。点群の上に直接文字を置くので、面は使わず地の色のにじみだけで読ませる */
+:root {
+  --bg: #fbfbf9;
+  --surface: #f2f1ec;
+  --ink: #141414;
+  --muted: #5d5d58;
+  --rule: rgba(20, 20, 20, 0.18);
+  --accent: #c8341a;
+  --accent-ink: #ffffff;
+  --point: #141414;
+  --point-accent: #c8341a;
+
+  --f-num: 'Archivo', 'Helvetica Neue', Arial, sans-serif;
+  --f-ja: 'Zen Kaku Gothic New', 'Hiragino Sans', 'Yu Gothic', sans-serif;
+  --small: 0.8125rem;
+  --body: clamp(0.9375rem, 0.9rem + 0.15vw, 1.0625rem);
+  --head: clamp(1.75rem, 1.3rem + 1.5vw, 3.25rem);
+  --poster: clamp(3.5rem, 1.6rem + 7.4vw, 11.25rem);
+  --ease: cubic-bezier(0.2, 0.7, 0.1, 1);
+  color-scheme: light dark;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) {
+    --bg: #121211;
+    --surface: #1b1b19;
+    --ink: #ecebe6;
+    --muted: #a3a29b;
+    --rule: rgba(236, 235, 230, 0.2);
+    --accent: #ff6a4d;
+    --accent-ink: #121211;
+    --point: #ecebe6;
+    --point-accent: #ff6a4d;
+  }
+}
+
+:root[data-theme='dark'] {
+  --bg: #121211;
+  --surface: #1b1b19;
+  --ink: #ecebe6;
+  --muted: #a3a29b;
+  --rule: rgba(236, 235, 230, 0.2);
+  --accent: #ff6a4d;
+  --accent-ink: #121211;
+  --point: #ecebe6;
+  --point-accent: #ff6a4d;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  background: var(--bg);
+  -webkit-text-size-adjust: 100%;
+}
+
+body.pt {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--f-ja);
+  font-size: var(--body);
+  line-height: 1.85;
+  line-break: strict;
+  font-feature-settings: 'palt' 0;
+  overflow-x: hidden;
+}
+
+a {
+  color: inherit;
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+
+#stage {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100vh;
+  height: 100lvh;
+  display: block;
+  z-index: 0;
+}
+
+/* ---- 読み込み ---- */
+.pt-loader {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  display: grid;
+  align-content: end;
+  gap: 0.5rem;
+  padding: clamp(1.25rem, 5vw, 4rem);
+  background: var(--bg);
+  transition: opacity 0.9s var(--ease), visibility 0.9s;
+}
+
+.pt-loader.is-done {
+  opacity: 0;
+  visibility: hidden;
+}
+
+.pt-loader__count {
+  margin: 0;
+  font-family: var(--f-num);
+  font-variation-settings: 'wdth' 70;
+  font-weight: 300;
+  font-size: var(--poster);
+  line-height: 0.9;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.02em;
+}
+
+.pt-loader__count small {
+  font-family: var(--f-ja);
+  font-size: 0.18em;
+  margin-left: 0.3em;
+  letter-spacing: 0;
+}
+
+.pt-loader__note {
+  margin: 0;
+  color: var(--muted);
+  font-size: var(--small);
+}
+
+.pt-loader__bar {
+  height: 1px;
+  background: var(--rule);
+}
+
+.pt-loader__bar span {
+  display: block;
+  height: 1px;
+  background: var(--ink);
+  transform-origin: left;
+  transform: scaleX(0);
+  transition: transform 0.3s linear;
+}
+
+/* ---- 上下の固定要素 ---- */
+.pt-top {
+  position: fixed;
+  z-index: 10;
+  top: 0;
+  left: 0;
+  right: 0;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+  padding: 0.75rem clamp(1rem, 3vw, 2.5rem);
+  border-bottom: 1px solid var(--rule);
+  background: linear-gradient(to bottom, color-mix(in srgb, var(--bg) 88%, transparent), color-mix(in srgb, var(--bg) 0%, transparent));
+}
+
+.pt-top__title {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  gap: 0.9em;
+  text-decoration: none;
+  font-weight: 700;
+  font-size: 1rem;
+  letter-spacing: 0.04em;
+}
+
+.pt-top__title span {
+  font-weight: 400;
+  font-size: var(--small);
+  color: var(--muted);
+  letter-spacing: 0;
+}
+
+.pt-top__title b {
+  font-family: var(--f-num);
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.pt-top__tools {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+}
+
+.pt-link,
+.pt-tool {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 0.85rem;
+  font-size: var(--small);
+  color: var(--ink);
+  text-decoration: none;
+  background: none;
+  border: 0;
+  border-left: 1px solid var(--rule);
+  font-family: inherit;
+  cursor: pointer;
+}
+
+.pt-link:hover,
+.pt-tool:hover {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+.pt-log {
+  position: fixed;
+  z-index: 10;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  display: flex;
+  gap: clamp(0.75rem, 2.5vw, 2.5rem);
+  align-items: center;
+  padding: 0.55rem clamp(1rem, 3vw, 2.5rem) calc(0.55rem + env(safe-area-inset-bottom));
+  border-top: 1px solid var(--rule);
+  font-family: var(--f-num);
+  font-variation-settings: 'wdth' 75;
+  font-size: 0.75rem;
+  font-variant-numeric: tabular-nums;
+  background: linear-gradient(to top, color-mix(in srgb, var(--bg) 85%, transparent), transparent);
+  pointer-events: none;
+}
+
+.pt-log i {
+  font-style: normal;
+  color: var(--muted);
+  margin-right: 0.5em;
+}
+
+.pt-log b {
+  font-weight: 500;
+}
+
+.pt-log__bar {
+  flex: 1;
+  height: 1px;
+  background: var(--rule);
+  min-width: 2rem;
+}
+
+.pt-log__bar span {
+  display: block;
+  height: 1px;
+  width: 100%;
+  background: var(--ink);
+  transform-origin: left;
+  transform: scaleX(0);
+}
+
+/* ---- 地名ラベル ---- */
+.pt-labels {
+  position: fixed;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.pt-label {
+  position: absolute;
+  left: 0;
+  top: 0;
+  display: flex;
+  align-items: center;
+  gap: 0.5em;
+  font-size: 0.75rem;
+  white-space: nowrap;
+  color: var(--ink);
+  padding: 2px 6px 2px 0;
+  /* 明るい柱の上でも読めるよう、地の色の薄い板を敷く */
+  background: color-mix(in srgb, var(--bg) 78%, transparent);
+  will-change: transform, opacity;
+}
+
+.pt-label::before {
+  content: '';
+  width: 18px;
+  height: 1px;
+  background: currentColor;
+}
+
+.pt-label b {
+  font-family: var(--f-num);
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---- 章 ---- */
+main {
+  position: relative;
+  z-index: 3;
+}
+
+.pt-step {
+  min-height: 165vh;
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  column-gap: clamp(0.75rem, 1.6vw, 1.5rem);
+  align-items: center;
+  padding: 0 clamp(1rem, 3vw, 2.5rem);
+  pointer-events: none;
+}
+
+.pt-copy {
+  grid-column: 1 / span 4;
+  position: relative;
+  padding: 2rem 0;
+  pointer-events: auto;
+}
+
+/* 点群が文字の下を通るときに読めるよう、地の色を薄くにじませる（面にはしない） */
+.pt-copy::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset: -12vh -40vw -12vh -10vw;
+  background: radial-gradient(ellipse 48% 50% at 30% 50%, color-mix(in srgb, var(--bg) 82%, transparent) 30%, transparent 72%);
+  pointer-events: none;
+}
+
+.pt-step--hero {
+  min-height: 100vh;
+  align-items: end;
+  padding-bottom: 14vh;
+}
+
+.pt-step--hero .pt-copy {
+  grid-column: 1 / span 7;
+}
+
+.pt-step--hero .pt-h,
+.pt-step--hero .pt-body,
+.pt-step--hero .pt-note {
+  max-width: 34rem;
+}
+
+.pt-kicker {
+  display: flex;
+  align-items: baseline;
+  gap: 0.9em;
+  margin: 0 0 1.25rem;
+  padding-bottom: 0.6rem;
+  border-bottom: 1px solid var(--rule);
+  font-size: var(--small);
+  color: var(--muted);
+}
+
+.pt-kicker b {
+  font-family: var(--f-num);
+  font-weight: 600;
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+}
+
+.pt-h {
+  margin: 0 0 1.25rem;
+  font-weight: 700;
+  font-size: var(--head);
+  line-height: 1.32;
+  letter-spacing: 0.01em;
+  font-feature-settings: 'palt';
+  word-break: auto-phrase;
+  text-wrap: balance;
+}
+
+.pt-poster {
+  margin: 0 0 0.75rem;
+  font-family: var(--f-num);
+  font-variation-settings: 'wdth' 68;
+  font-weight: 300;
+  font-size: var(--poster);
+  line-height: 0.88;
+  letter-spacing: -0.025em;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.pt-poster--md {
+  font-size: clamp(3rem, 1.6rem + 4.2vw, 6.5rem);
+  font-weight: 400;
+}
+
+.pt-poster small {
+  font-family: var(--f-ja);
+  font-size: 0.24em;
+  font-weight: 500;
+  letter-spacing: 0;
+  margin-left: 0.35em;
+}
+
+.pt-poster--accent {
+  color: var(--accent);
+}
+
+.pt-body {
+  margin: 0 0 1rem;
+  text-wrap: pretty;
+}
+
+.pt-body b {
+  font-family: var(--f-num);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.pt-note,
+.pt-src {
+  margin: 0 0 0.5rem;
+  font-size: var(--small);
+  line-height: 1.7;
+  color: var(--muted);
+  text-wrap: pretty;
+}
+
+.pt-src {
+  padding-top: 0.6rem;
+  border-top: 1px solid var(--rule);
+}
+
+/* ---- 年の操作 ---- */
+.pt-year {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: 0.9rem;
+  margin: 1.25rem 0 0.5rem;
+  font-size: var(--small);
+}
+
+.pt-year output {
+  font-family: var(--f-num);
+  font-weight: 600;
+  font-size: 1.25rem;
+  font-variant-numeric: tabular-nums;
+  min-width: 3.2em;
+  text-align: right;
+}
+
+.pt-year input[type='range'] {
+  appearance: none;
+  -webkit-appearance: none;
+  width: 100%;
+  height: 44px;
+  background: none;
+  margin: 0;
+  cursor: pointer;
+}
+
+.pt-year input[type='range']::-webkit-slider-runnable-track {
+  height: 1px;
+  background: var(--ink);
+}
+
+.pt-year input[type='range']::-moz-range-track {
+  height: 1px;
+  background: var(--ink);
+}
+
+.pt-year input[type='range']::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 14px;
+  height: 22px;
+  margin-top: -11px;
+  background: var(--accent);
+  border: 0;
+  border-radius: 1px;
+}
+
+.pt-year input[type='range']::-moz-range-thumb {
+  width: 14px;
+  height: 22px;
+  background: var(--accent);
+  border: 0;
+  border-radius: 1px;
+}
+
+/* ---- 最後の章 ---- */
+.pt-step--end {
+  min-height: 120vh;
+}
+
+.pt-button {
+  min-height: 48px;
+  padding: 0 1.4rem;
+  margin: 0 0 0.75rem;
+  border: 1px solid var(--ink);
+  border-radius: 2px;
+  background: var(--ink);
+  color: var(--bg);
+  font-family: inherit;
+  font-weight: 700;
+  font-size: var(--body);
+  cursor: pointer;
+}
+
+.pt-button[aria-pressed='true'] {
+  background: transparent;
+  color: var(--ink);
+}
+
+body.is-exploring main .pt-step:not(.pt-step--end),
+body.is-exploring .pt-sources {
+  visibility: hidden;
+}
+
+body.is-exploring .pt-step--end .pt-copy::before {
+  display: none;
+}
+
+/* ---- 出典 ---- */
+.pt-sources {
+  position: relative;
+  padding: 6rem clamp(1rem, 3vw, 2.5rem) 7rem;
+  background: var(--bg);
+  border-top: 1px solid var(--rule);
+  font-size: var(--small);
+  line-height: 1.8;
+}
+
+.pt-sources__title {
+  margin: 0 0 1.5rem;
+  font-size: var(--head);
+  line-height: 1.2;
+}
+
+.pt-sources__list {
+  max-width: 56rem;
+  margin: 0 0 1.5rem;
+  padding: 0;
+  list-style: none;
+  counter-reset: s;
+}
+
+.pt-sources__list li {
+  counter-increment: s;
+  display: grid;
+  grid-template-columns: 3rem 1fr;
+  padding: 0.75rem 0;
+  border-top: 1px solid var(--rule);
+}
+
+.pt-sources__list li::before {
+  content: counter(s, decimal-leading-zero);
+  font-family: var(--f-num);
+  font-weight: 600;
+}
+
+.pt-sources__list a {
+  grid-column: 2;
+  color: var(--muted);
+  overflow-wrap: anywhere;
+}
+
+.pt-sources__more {
+  max-width: 56rem;
+  color: var(--muted);
+}
+
+.pt-sources__more a {
+  display: inline-block;
+  padding-block: 12px;
+  color: var(--ink);
+}
+
+/* ---- スマホ ---- */
+@media (max-width: 767px) {
+  /* 章の中心が画面の中心に来たとき（＝点の形が決まったとき）に、文章の下端が計測バーのすぐ上に来る */
+  .pt-step {
+    min-height: 150vh;
+    align-items: end;
+    padding-bottom: calc(25svh + 3.25rem);
+  }
+
+  .pt-copy,
+  .pt-step--hero .pt-copy {
+    grid-column: 1 / -1;
+  }
+
+  .pt-copy::before {
+    inset: -6vh -1rem -4.5rem -1rem;
+    background: linear-gradient(to top, color-mix(in srgb, var(--bg) 92%, transparent) 55%, transparent);
+  }
+
+  .pt-step--hero {
+    min-height: 100svh;
+    padding-bottom: 3.75rem;
+  }
+
+  .pt-h {
+    font-size: 1.5rem;
+  }
+
+  .pt-poster--md {
+    font-size: 3.25rem;
+  }
+
+  .pt-log__coord,
+  .pt-log__time {
+    display: none;
+  }
+
+  .pt-link {
+    display: none;
+  }
+
+  .pt-top__title span {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pt-loader {
+    transition: none;
+  }
+}
+
+.no-webgl #stage,
+.no-webgl .pt-labels {
+  display: none;
+}
