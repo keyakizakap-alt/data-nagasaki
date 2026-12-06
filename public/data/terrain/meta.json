@@ -1,0 +1,22 @@
+{
+  "source": "国土地理院 地理院タイル（標高タイル DEM10B／全国最新写真（シームレス））を加工して作成",
+  "zoom": 10,
+  "originPx": [
+    224512,
+    103936
+  ],
+  "size": [
+    1792,
+    2304
+  ],
+  "metersPerPx": 127.33204886442341,
+  "bbox": {
+    "west": 128.35,
+    "east": 130.45,
+    "south": 32.45,
+    "north": 34.75
+  },
+  "heightEncoding": "m = (R*256+G)/10 - 20, B=255 land",
+  "maxElevation": 1453.7,
+  "landPixels": 828841
+}

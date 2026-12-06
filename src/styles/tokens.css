@@ -1,0 +1,100 @@
+/* デザイントークン。詳細は DESIGN.md */
+:root {
+  /* 3D の上に直接置く要素の色（テーマではなく場面の明るさに合わせる。紙面に入ると body.is-paper で差し替え） */
+  --scene-fg: #f4f2ea;
+  --scene-muted: rgba(244, 242, 234, 0.68);
+  --scene-accent: #f2b544;
+  --scene-scrim: #081014;
+
+  --font-serif: 'Shippori Mincho B1', 'Hiragino Mincho ProN', 'Yu Mincho', serif;
+  --font-sans: 'IBM Plex Sans JP', 'Hiragino Sans', 'Noto Sans JP', system-ui, sans-serif;
+
+  --step--1: clamp(0.75rem, 0.72rem + 0.12vw, 0.8125rem);
+  --step-0: clamp(0.9375rem, 0.9rem + 0.18vw, 1.0625rem);
+  --step-1: clamp(1.125rem, 1.05rem + 0.35vw, 1.3125rem);
+  --step-3: clamp(1.75rem, 1.45rem + 1.4vw, 2.75rem);
+  --step-5: clamp(2.75rem, 2rem + 3.6vw, 5.5rem);
+  --step-7: clamp(4.25rem, 2.6rem + 8vw, 10.5rem);
+
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.5rem;
+  --space-6: 2rem;
+  --space-7: 3rem;
+  --space-8: 4.5rem;
+
+  --radius: 2px;
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+
+  /* ダーク（既定） */
+  --background: #081014;
+  --surface: rgba(8, 16, 20, 0.8);
+  --surface-strong: rgba(8, 16, 20, 0.94);
+  --foreground: #edeee6;
+  --muted: #9aa8aa;
+  --border: rgba(237, 238, 230, 0.16);
+  --border-strong: rgba(237, 238, 230, 0.42);
+  --accent: #f2b544;
+  --accent-foreground: #1a1206;
+  --sea: #63c6c2;
+  --fade: #e07a5c;
+  --focus: #f2b544;
+  --chart-sea: #21a9bd;
+  --chart-amber: #cf9020;
+  --chart-fade: #e8694a;
+  --chart-neutral: #7d8b8e;
+  --chart-grid: rgba(237, 238, 230, 0.1);
+  --chart-axis: rgba(237, 238, 230, 0.32);
+  --chart-surface: #0b1519;
+  color-scheme: dark;
+}
+
+:root[data-theme='light'] {
+  --background: #f3f1ea;
+  --surface: rgba(246, 244, 238, 0.88);
+  --surface-strong: rgba(246, 244, 238, 0.97);
+  --foreground: #10181c;
+  --muted: #4f5e63;
+  --border: rgba(16, 24, 28, 0.16);
+  --border-strong: rgba(16, 24, 28, 0.45);
+  --accent: #9a5a06;
+  --accent-foreground: #fff8ec;
+  --sea: #0f6b68;
+  --fade: #a3402a;
+  --focus: #9a5a06;
+  --chart-sea: #0083a0;
+  --chart-amber: #b06a00;
+  --chart-fade: #c7452b;
+  --chart-neutral: #8a9497;
+  --chart-grid: rgba(16, 24, 28, 0.1);
+  --chart-axis: rgba(16, 24, 28, 0.35);
+  --chart-surface: #f6f4ee;
+  color-scheme: light;
+}
+
+@media (prefers-color-scheme: light) {
+  :root:not([data-theme='dark']) {
+    --background: #f3f1ea;
+    --surface: rgba(246, 244, 238, 0.88);
+    --surface-strong: rgba(246, 244, 238, 0.97);
+    --foreground: #10181c;
+    --muted: #4f5e63;
+    --border: rgba(16, 24, 28, 0.16);
+    --border-strong: rgba(16, 24, 28, 0.45);
+    --accent: #9a5a06;
+    --accent-foreground: #fff8ec;
+    --sea: #0f6b68;
+    --fade: #a3402a;
+    --focus: #9a5a06;
+    --chart-sea: #0083a0;
+    --chart-amber: #b06a00;
+    --chart-fade: #c7452b;
+    --chart-neutral: #8a9497;
+    --chart-grid: rgba(16, 24, 28, 0.1);
+    --chart-axis: rgba(16, 24, 28, 0.35);
+    --chart-surface: #f6f4ee;
+    color-scheme: light;
+  }
+}

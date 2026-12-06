@@ -1,0 +1,22 @@
+{
+  "name": "data-nagasaki",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "description": "島と灯り — 長崎県を公的データと実際の地形で読むスクロールストーリー",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview",
+    "typecheck": "tsc --noEmit",
+    "data": "cd scripts/data && python3 fetch_terrain.py && python3 build_population.py && python3 build_geo.py && python3 build_census.py && python3 build_fisheries.py"
+  },
+  "dependencies": {
+    "three": "^0.187.0"
+  },
+  "devDependencies": {
+    "@types/three": "^0.187.0",
+    "typescript": "^6.0.3",
+    "vite": "^8.0.0"
+  }
+}

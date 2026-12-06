@@ -1,0 +1,311 @@
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>島と灯り — 長崎県を公的データと実際の地形で読む</title>
+    <meta name="description" content="1,479の島、4,167kmの海岸線、123万人の暮らしの灯り。国土交通省・総務省・農林水産省の公開データを、国土地理院の標高データでつくった長崎県の3D地形の上に重ねたデータストーリー。" />
+    <meta name="theme-color" content="#081014" media="(prefers-color-scheme: dark)" />
+    <meta name="theme-color" content="#F3F1EA" media="(prefers-color-scheme: light)" />
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23081014'/%3E%3Ccircle cx='16' cy='17' r='4' fill='%23F2B544'/%3E%3Cpath d='M4 24c4-2 8-2 12 0s8 2 12 0' stroke='%2363C6C2' stroke-width='2' fill='none'/%3E%3C/svg%3E" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+JP:wght@400;500;600&family=Shippori+Mincho+B1:wght@500;700;800&display=swap" rel="stylesheet" />
+    <script>
+      // テーマの初期値（ちらつき防止のため描画前に決める）
+      (function () {
+        try {
+          var t = localStorage.getItem('theme');
+          if (t === 'light' || t === 'dark') document.documentElement.dataset.theme = t;
+        } catch (e) {}
+      })();
+    </script>
+  </head>
+  <body>
+    <a class="skip-link" href="#sources">出典一覧へ移動</a>
+
+    <div class="loader" id="loader" role="status" aria-live="polite">
+      <div class="loader__inner">
+        <p class="loader__title">島と灯り</p>
+        <div class="loader__bar"><span id="loader-bar"></span></div>
+        <p class="loader__note" id="loader-note">国土地理院の標高データを読み込んでいます</p>
+      </div>
+    </div>
+
+    <canvas id="stage" aria-hidden="true"></canvas>
+    <div class="labels" id="labels" aria-hidden="true"></div>
+
+    <header class="masthead">
+      <a class="masthead__title" href="#top">島と灯り<span>長崎県データ</span></a>
+      <div class="masthead__tools">
+        <button class="tool" id="theme-toggle" type="button" aria-label="表示テーマを切り替える">
+          <span class="tool__label" id="theme-label">自動</span>
+        </button>
+      </div>
+    </header>
+
+    <nav class="rail" id="rail" aria-label="章の移動">
+      <ol>
+        <li><button type="button" data-goto="ch-terrain"><span class="rail__no">01</span><span class="rail__name">地形</span></button></li>
+        <li><button type="button" data-goto="ch-islands"><span class="rail__no">02</span><span class="rail__name">島</span></button></li>
+        <li><button type="button" data-goto="ch-sea"><span class="rail__no">03</span><span class="rail__name">海</span></button></li>
+        <li><button type="button" data-goto="ch-routes"><span class="rail__no">04</span><span class="rail__name">航路</span></button></li>
+        <li><button type="button" data-goto="ch-lights"><span class="rail__no">05</span><span class="rail__name">灯り</span></button></li>
+        <li><button type="button" data-goto="ch-future"><span class="rail__no">06</span><span class="rail__name">未来</span></button></li>
+        <li><button type="button" data-goto="ch-explore"><span class="rail__no">07</span><span class="rail__name">探索</span></button></li>
+      </ol>
+      <div class="rail__progress" aria-hidden="true"><span id="rail-progress"></span></div>
+    </nav>
+
+    <div class="chapter-mark" id="chapter-mark" aria-hidden="true">
+      <span class="chapter-mark__no" id="mark-no">00</span>
+      <span class="chapter-mark__name" id="mark-name">長崎県</span>
+      <span class="chapter-mark__time" id="mark-time">夜明け前</span>
+    </div>
+
+    <main id="story">
+      <!-- 00 はじめに -->
+      <section class="hero step" id="top" data-step="hero">
+        <div class="hero__body">
+          <p class="kicker">長崎県 ／ 公的データと実際の地形で読む</p>
+          <h1 class="hero__title"><span>島</span><span class="hero__to">と</span><span>灯り</span></h1>
+          <p class="hero__lead">
+            1,479の島、4,167kmの海岸線、そして123万人の暮らしの灯り。<br />
+            国土交通省・総務省・農林水産省の公開データを、国土地理院の標高データでつくった長崎県の地形に重ねました。スクロールすると、夜明けから夜へ、そして未来の夜へと時間が進みます。
+          </p>
+          <p class="hero__cue"><span class="hero__cue-line" aria-hidden="true"></span>スクロールして始める</p>
+        </div>
+        <dl class="hero__facts">
+          <div><dt>島の数</dt><dd>1,479<small>島</small></dd></div>
+          <div><dt>海岸線</dt><dd>4,167<small>km</small></dd></div>
+          <div><dt>人口（2025年）</dt><dd>1,232,040<small>人</small></dd></div>
+          <div><dt>漁獲量（2024年）</dt><dd>297,100<small>t</small></dd></div>
+        </dl>
+      </section>
+
+      <!-- 01 地形 -->
+      <section class="chapter" id="ch-terrain" data-chapter="01" data-name="地形" data-time="夜明け" aria-labelledby="h-terrain">
+        <article class="step" data-step="terrain-1">
+          <div class="panel">
+            <p class="kicker"><span class="kicker__no">01</span>地形 ／ 夜明け</p>
+            <h2 id="h-terrain" class="panel__title">朝日が最初に触れる山</h2>
+            <p>島原半島の中央、雲仙岳。1990年からの噴火でできた溶岩ドーム「平成新山」は標高1,483m、県内でいちばん高い場所です。</p>
+            <p>ここに見えている起伏は、国土地理院の標高データ（約127m格子）をそのまま立ち上げたものです。高さは見やすさのため2.4倍に強調しています。</p>
+            <p class="source">出典：国土地理院「地理院タイル（標高タイル・全国最新写真）」を加工して作成／標高は国土地理院「日本の主な山岳標高」</p>
+          </div>
+        </article>
+        <article class="step" data-step="terrain-2">
+          <div class="panel">
+            <p class="kicker"><span class="kicker__no">01</span>地形 ／ 坂の県</p>
+            <h2 class="panel__title">陸地の55%が、傾斜8度以上</h2>
+            <dl class="stat">
+              <div class="stat__main"><dt>傾斜8度以上の土地の割合</dt><dd><span data-count="54.8" data-decimals="1">54.8</span><small>%</small></dd></div>
+              <div><dt>傾斜15度以上</dt><dd>23.9<small>%</small></dd></div>
+              <div><dt>標高100m以上</dt><dd>43.4<small>%</small></dd></div>
+            </dl>
+            <p>標高データから県内の陸地の傾きを計算しました。半分以上が8度（およそ14%の勾配）を超える斜面です。格子が粗いぶん実際の斜面より緩く出ているので、坂の多さは実感よりも控えめな数字です。</p>
+            <p class="source">出典：国土地理院「地理院タイル（標高タイル DEM10B）」から本サイトが算出（長崎県内の陸地、約127m格子）</p>
+          </div>
+        </article>
+        <article class="step" data-step="terrain-3">
+          <div class="panel">
+            <p class="kicker"><span class="kicker__no">01</span>地形 ／ 海岸線</p>
+            <h2 class="panel__title">海岸線 4,167km</h2>
+            <dl class="stat">
+              <div class="stat__main"><dt>長崎県の海岸線延長</dt><dd><span data-count="4167">4,167</span><small>km</small></dd></div>
+              <div><dt>全国順位</dt><dd>2<small>位</small></dd></div>
+              <div><dt>全国に占める割合</dt><dd>11.8<small>%</small></dd></div>
+            </dl>
+            <p>入り組んだ半島と無数の島のふちを合わせると4,167km。北海道（4,439km）に次ぐ全国2位。日本の海岸線（35,268km）の1割あまりが長崎県にあります。</p>
+            <p class="source">出典：国土交通省「海岸統計（令和5年度版）」。数値は長崎県漁港漁場協会の資料に掲載された同統計の表による（原本は未確認）</p>
+          </div>
+        </article>
+      </section>
+
+      <!-- 02 島 -->
+      <section class="chapter" id="ch-islands" data-chapter="02" data-name="島" data-time="昼" aria-labelledby="h-islands">
+        <article class="step" data-step="islands-1">
+          <div class="panel">
+            <p class="kicker"><span class="kicker__no">02</span>島 ／ 昼</p>
+            <h2 id="h-islands" class="panel__title">1,479の島、全国最多</h2>
+            <dl class="stat">
+              <div class="stat__main"><dt>長崎県の島の数</dt><dd><span data-count="1479">1,479</span><small>島</small></dd></div>
+              <div><dt>北海道</dt><dd>1,473<small>島</small></dd></div>
+              <div><dt>鹿児島県</dt><dd>1,256<small>島</small></dd></div>
+            </dl>
+            <p>国土地理院は2023年、地図データ（令和4年1月時点の電子国土基本図）をもとに日本の島を数え直しました。周囲0.1km以上の自然の陸地を数えた結果、全国14,125島のうち長崎県が1,479島で最も多くなりました。</p>
+            <p>海の上を寄せる細い線は、海岸からの距離を等間隔に描いたものです。線が密に重なる場所ほど、島が近くに集まっています。</p>
+            <p class="source">出典：国土地理院「日本の島の数」</p>
+          </div>
+        </article>
+        <article class="step" data-step="islands-2">
+          <div class="panel">
+            <p class="kicker"><span class="kicker__no">02</span>島 ／ 人が住む島</p>
+            <h2 class="panel__title">人が住む島は72</h2>
+            <dl class="stat">
+              <div class="stat__main"><dt>有人島</dt><dd>72<small>島</small></dd></div>
+              <div><dt>無人島</dt><dd>1,407<small>島</small></dd></div>
+            </dl>
+            <p>令和2年国勢調査で人口が確認された島は72。対馬市・壱岐市・五島市・新上五島町・小値賀町の5市町は、市町のすべてが島でできています。</p>
+            <p>この5市町の2025年の人口は96,591人。5年間で10.3%減り、県全体の減少率（6.1%）を大きく上回りました。</p>
+            <p class="source">出典：長崎県資料（有人島・無人島の数、令和2年国勢調査基準）／総務省統計局「令和7年国勢調査 人口等基本集計」</p>
+          </div>
+        </article>
+      </section>
+
+      <!-- 03 海 -->
+      <section class="chapter" id="ch-sea" data-chapter="03" data-name="海" data-time="午後" aria-labelledby="h-sea">
+        <article class="step" data-step="sea-1">
+          <div class="panel panel--wide panel--fish">
+            <p class="kicker"><span class="kicker__no">03</span>海 ／ 午後</p>
+            <h2 id="h-sea" class="panel__title">年間29.7万トンの海</h2>
+            <p>2024年の長崎県の海面漁獲量は297,100t。北海道に次ぐ全国2位で、全国の10.7%を占めます。泳いでいる魚は1匹＝50tとして、魚種ごとの漁獲量に比例した数だけ描いています。</p>
+            <div class="fish-legend" id="fish-legend" aria-label="魚種別の漁獲量（2024年）"></div>
+            <p class="source">出典：農林水産省「令和6年漁業・養殖業生産統計 海面漁業生産統計調査」（2026年2月27日公表）。魚群の位置と動きは演出で、漁場を示すものではありません。</p>
+          </div>
+        </article>
+        <article class="step" data-step="sea-2">
+          <div class="panel panel--wide">
+            <p class="kicker"><span class="kicker__no">03</span>海 ／ 半世紀の潮位</p>
+            <h2 class="panel__title">ピークの約3分の1</h2>
+            <p>漁獲量のピークは1979年の953,251t。2024年はその31%です。それでもアジ・サバ・ウルメイワシは今も全国1位を守っています。</p>
+            <figure class="chart" id="catch-chart" aria-label="長崎県の海面漁獲量の推移 1957〜2024年"></figure>
+            <p class="source">出典：農林水産省「海面漁業生産統計調査」累年統計（1957〜2015年）および各年の確報（2016〜2024年）</p>
+          </div>
+        </article>
+      </section>
+
+      <!-- 04 航路 -->
+      <section class="chapter" id="ch-routes" data-chapter="04" data-name="航路" data-time="夕暮れ" aria-labelledby="h-routes">
+        <article class="step" data-step="routes-1">
+          <div class="panel">
+            <p class="kicker"><span class="kicker__no">04</span>航路 ／ 夕暮れ</p>
+            <h2 id="h-routes" class="panel__title">島をつなぐ海の道</h2>
+            <dl class="stat">
+              <div class="stat__main"><dt>長崎県に関わる航路区間</dt><dd><span data-count="127">127</span><small>区間</small></dd></div>
+              <div><dt>寄港地</dt><dd>118<small>港</small></dd></div>
+              <div><dt>1日の運航便数（区間合計）</dt><dd>約800<small>便</small></dd></div>
+            </dl>
+            <p>夕暮れの海を行き交う光は定期旅客航路の船です。区間ごとの1日の便数に比例した数の船を、所要時間に合わせた速さで走らせています。</p>
+            <p class="source">出典：国土交通省「国土数値情報（定期旅客航路データ）」平成24年（2012年）時点。現在の運航とは異なる場合があります。</p>
+          </div>
+        </article>
+      </section>
+
+      <!-- 05 灯り -->
+      <section class="chapter" id="ch-lights" data-chapter="05" data-name="灯り" data-time="夜" aria-labelledby="h-lights">
+        <article class="step" data-step="lights-1">
+          <div class="panel">
+            <p class="kicker"><span class="kicker__no">05</span>灯り ／ 夜</p>
+            <h2 id="h-lights" class="panel__title">8,630の灯り</h2>
+            <p>夜になりました。500m四方のメッシュごとの人口（2020年）を、光の柱の高さにしています。人が住むメッシュは県内に8,630。光は長崎・佐世保・諫早・大村の市街地と、島々の港町に集まります。</p>
+            <p class="hint">地形の上にカーソルを置く（スマホはタップ）と、市町ごとの人口が出ます。</p>
+            <p class="source">出典：国土交通省「国土数値情報（500mメッシュ別将来推計人口（R6国政局推計））」（令和2年国勢調査基準）</p>
+          </div>
+        </article>
+        <article class="step" data-step="lights-2">
+          <div class="panel">
+            <p class="kicker"><span class="kicker__no">05</span>灯り ／ 2025年国勢調査</p>
+            <h2 class="panel__title">5年で80,277人減</h2>
+            <dl class="stat">
+              <div class="stat__main"><dt>長崎県の人口（2025年10月1日）</dt><dd><span data-count="1232040">1,232,040</span><small>人</small></dd></div>
+              <div><dt>2020年からの増減率</dt><dd class="is-down">−6.1<small>%</small></dd></div>
+              <div><dt>65歳以上の割合</dt><dd>35.3<small>%</small></dd></div>
+            </dl>
+            <p>21市町のうち人口が増えたのは大村市（+2.1%）だけです。ピークだった1960年（1,760,421人）からは約53万人、3割減りました。</p>
+            <figure class="strip" id="muni-strip" aria-label="市町別の人口増減率（2020→2025年）"></figure>
+            <p class="source">出典：総務省統計局「令和7年国勢調査 人口等基本集計」（2026年9月29日公表）／「国勢調査 時系列データ」</p>
+          </div>
+        </article>
+      </section>
+
+      <!-- 06 未来 -->
+      <section class="chapter" id="ch-future" data-chapter="06" data-name="未来" data-time="未来の夜" aria-labelledby="h-future">
+        <article class="step" data-step="future-1">
+          <div class="panel">
+            <p class="kicker"><span class="kicker__no">06</span>未来 ／ 2050年の夜</p>
+            <h2 id="h-future" class="panel__title">消えていく灯り</h2>
+            <p>国土交通省の推計では、2050年の長崎県の人口は約86.9万人。いま灯りのある8,630メッシュのうち877が無人になります。光の色は65歳以上の割合で、赤いほど高齢化が進んでいます。</p>
+            <p class="source">出典：国土交通省「国土数値情報（500mメッシュ別将来推計人口（R6国政局推計））」</p>
+          </div>
+        </article>
+        <article class="step" data-step="future-2">
+          <div class="panel">
+            <p class="kicker"><span class="kicker__no">06</span>未来 ／ 2070年の夜</p>
+            <h2 class="panel__title">4つに1つの灯りが消える</h2>
+            <dl class="stat">
+              <div class="stat__main"><dt>2070年の推計人口</dt><dd><span data-count="625298">625,298</span><small>人</small></dd></div>
+              <div><dt>無人になるメッシュ</dt><dd>2,213<small>（25.6%）</small></dd></div>
+            </dl>
+            <p>2070年には約62.5万人。1960年のピークの約3分の1、2020年の半分以下です。灰色の輪は、かつて灯りがあった場所を示します。</p>
+            <figure class="chart" id="pop-chart" aria-label="長崎県の人口の推移と将来推計 1920〜2070年"></figure>
+            <p class="source">出典：総務省統計局「国勢調査」（1920〜2025年）／国土交通省「500mメッシュ別将来推計人口（R6国政局推計）」（2030〜2070年、メッシュ合計）</p>
+          </div>
+        </article>
+        <article class="step" data-step="future-3">
+          <div class="panel">
+            <p class="kicker"><span class="kicker__no">06</span>未来 ／ 推計は当たるか</p>
+            <h2 class="panel__title">差は0.15%</h2>
+            <p>この推計は2025年の人口を1,230,160人と見込んでいました。実際の2025年国勢調査は1,232,040人。差はわずか0.15%で、推計はここまでほぼ当たっています。</p>
+            <div class="scrubber" id="scrubber">
+              <label for="year-range">年を動かして灯りを見る</label>
+              <div class="scrubber__row">
+                <button type="button" class="scrubber__play" id="year-play" aria-label="再生">▶</button>
+                <input id="year-range" type="range" min="0" max="10" step="0.01" value="10" />
+                <output id="year-output" for="year-range">2070</output>
+              </div>
+            </div>
+            <p class="source">出典：総務省統計局「令和7年国勢調査」／国土交通省「500mメッシュ別将来推計人口（R6国政局推計）」</p>
+          </div>
+        </article>
+      </section>
+
+      <!-- 07 探索 -->
+      <section class="chapter" id="ch-explore" data-chapter="07" data-name="探索" data-time="朝" aria-labelledby="h-explore">
+        <article class="step step--last" data-step="explore-1">
+          <div class="panel panel--wide">
+            <p class="kicker"><span class="kicker__no">07</span>探索 ／ 朝</p>
+            <h2 id="h-explore" class="panel__title">地図を歩く</h2>
+            <p>朝に戻りました。地形を自由に動かして、気になる市町を確かめてみてください。カーソルを置くと2025年の人口・5年間の増減・65歳以上の割合が出ます。</p>
+            <button type="button" class="explore-btn" id="explore-toggle" aria-pressed="false">地図を自由に動かす</button>
+            <div class="table-wrap">
+              <table class="muni-table" id="muni-table">
+                <caption>市町別の人口（2025年国勢調査）</caption>
+                <thead><tr><th scope="col">市町</th><th scope="col">人口</th><th scope="col">5年増減率</th><th scope="col">65歳以上</th><th scope="col">2050年<br /><small>2020年=100</small></th></tr></thead>
+                <tbody></tbody>
+              </table>
+            </div>
+            <p class="source">出典：総務省統計局「令和7年国勢調査 人口等基本集計」第1-1表・第2-7表／2050年は国土交通省「500mメッシュ別将来推計人口（R6国政局推計）」を市町ごとに集計した2020年比（市町の境界にまたがるメッシュは代表の市町に含めた概算）</p>
+          </div>
+        </article>
+      </section>
+
+      <section class="sources" id="sources" aria-labelledby="h-sources">
+        <div class="sources__inner">
+          <h2 id="h-sources">出典とデータの扱い</h2>
+          <p class="sources__lead">数値はすべて公開データから取得・加工しました（取得日：2026年12月6日）。加工の手順は <code>scripts/data/</code> にあり、同じデータを再現できます。</p>
+          <ol class="sources__list" id="sources-list"></ol>
+          <h3>表現についての注記</h3>
+          <ul class="sources__notes">
+            <li>地形の高さは2.4倍に強調しています。標高タイルは約127m格子のため、細かな起伏や小さな島は省略されます。</li>
+            <li>魚群の位置と動きは演出です。数（1匹＝50t）のみが統計に基づきます。</li>
+            <li>航路データは2012年時点のもので、現在の航路・便数とは異なる場合があります。</li>
+            <li>人口の灯りは500mメッシュの中心に置いています。2025年以降は推計値で、秘匿処理前の各メッシュの値を使っています。</li>
+            <li>「有人島72・無人島1,407」は長崎県の資料（令和2年国勢調査基準）によります。</li>
+          </ul>
+          <p class="sources__credit">地形・航空写真：国土地理院（地理院タイル）。航空写真の一部に Landsat-8（NASA/USGS）の画像を含みます。</p>
+        </div>
+      </section>
+    </main>
+
+    <div class="hud" id="hud" aria-live="polite">
+      <span class="hud__year" id="hud-year">2020</span>
+      <span class="hud__pop"><span id="hud-pop">1,312,317</span><small>人</small></span>
+      <span class="hud__dark"><span id="hud-dark">0</span> の灯りが消えた</span>
+    </div>
+
+    <div class="tooltip" id="tooltip" role="status" aria-live="polite" hidden></div>
+    <noscript><p class="noscript">3D表示にはJavaScriptが必要です。文章と数値はこのまま読めます。</p></noscript>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

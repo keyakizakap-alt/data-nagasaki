@@ -1,0 +1,394 @@
+/* ---- 背面の 3D と重ね合わせ ---- */
+#stage {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100vh;
+  height: 100lvh;
+  display: block;
+  z-index: 0;
+  touch-action: pan-y;
+}
+
+body.is-exploring #stage {
+  touch-action: none;
+  cursor: grab;
+}
+
+.labels {
+  position: fixed;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+main {
+  position: relative;
+  z-index: 2;
+  pointer-events: none;
+}
+
+main .panel,
+main .hero__body,
+main .hero__facts,
+main .sources {
+  pointer-events: auto;
+}
+
+body.is-exploring main .step--last .panel {
+  opacity: 0.94;
+}
+
+/* ---- ヘッダー ---- */
+.masthead {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 10;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: var(--space-4) clamp(var(--space-4), 3vw, var(--space-6));
+  pointer-events: none;
+}
+
+.masthead > * {
+  pointer-events: auto;
+}
+
+/* スクロールする文章がヘッダーの下へ沈むように、上端だけ地の色を薄く敷く */
+.masthead::before {
+  content: '';
+  position: absolute;
+  inset: 0 0 -28px;
+  z-index: -1;
+  background: linear-gradient(to bottom, color-mix(in srgb, var(--scene-scrim) 62%, transparent) 20%, transparent);
+  transition: background 0.4s;
+  pointer-events: none;
+}
+
+.masthead__title {
+  font-family: var(--font-serif);
+  font-weight: 800;
+  font-size: 1.125rem;
+  letter-spacing: 0.12em;
+  text-decoration: none;
+  color: var(--scene-fg);
+  text-shadow: 0 1px 12px rgba(0, 0, 0, 0.55);
+  transition: color 0.4s, text-shadow 0.4s;
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.75em;
+}
+
+.masthead__title span {
+  font-family: var(--font-sans);
+  font-weight: 500;
+  font-size: 0.6875rem;
+  letter-spacing: 0.18em;
+  opacity: 0.8;
+}
+
+.tool {
+  min-height: 44px;
+  min-width: 44px;
+  padding: 0 var(--space-4);
+  border: 1px solid color-mix(in srgb, var(--scene-fg) 40%, transparent);
+  background: color-mix(in srgb, var(--scene-scrim) 45%, transparent);
+  color: var(--scene-fg);
+  border-radius: var(--radius);
+  cursor: pointer;
+  font-size: var(--step--1);
+  letter-spacing: 0.1em;
+}
+
+.tool:hover {
+  border-color: color-mix(in srgb, var(--scene-fg) 80%, transparent);
+}
+
+/* ---- 章レール（PC） ---- */
+.rail {
+  position: fixed;
+  left: clamp(var(--space-4), 2.4vw, var(--space-6));
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 10;
+  display: flex;
+  gap: var(--space-3);
+}
+
+.rail ol {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.rail button {
+  display: grid;
+  grid-template-columns: 2.1em auto;
+  align-items: baseline;
+  gap: 0.6em;
+  min-height: 40px;
+  padding: 0 var(--space-2) 0 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  color: var(--scene-muted);
+  text-shadow: 0 1px 10px rgba(0, 0, 0, 0.6);
+  text-align: left;
+}
+
+.rail__no {
+  font-family: var(--font-serif);
+  font-size: 0.875rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.rail__name {
+  font-size: 0.75rem;
+  letter-spacing: 0.2em;
+  opacity: 0;
+  transform: translateX(-4px);
+  transition: opacity 0.4s var(--ease-out), transform 0.4s var(--ease-out);
+}
+
+.rail:hover .rail__name,
+.rail:focus-within .rail__name,
+.rail button[aria-current='step'] .rail__name {
+  opacity: 1;
+  transform: none;
+}
+
+.rail button[aria-current='step'] {
+  color: var(--scene-fg);
+}
+
+.rail button[aria-current='step'] .rail__no {
+  color: var(--scene-accent);
+}
+
+.rail__progress {
+  width: 1px;
+  background: color-mix(in srgb, var(--scene-fg) 22%, transparent);
+  position: relative;
+}
+
+.rail__progress span {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 1px;
+  height: 0;
+  background: var(--scene-accent);
+}
+
+/* ---- 章マーク（右端・縦書き） ---- */
+.chapter-mark {
+  position: fixed;
+  right: clamp(var(--space-4), 2.6vw, var(--space-7));
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 3;
+  writing-mode: vertical-rl;
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+  color: var(--scene-fg);
+  text-shadow: 0 2px 18px rgba(0, 0, 0, 0.5);
+  pointer-events: none;
+  transition: opacity 0.6s var(--ease-out);
+}
+
+.chapter-mark__no {
+  font-family: var(--font-serif);
+  font-weight: 800;
+  font-size: var(--step-5);
+  line-height: 1;
+  text-orientation: upright;
+  letter-spacing: -0.04em;
+  opacity: 0.9;
+}
+
+.chapter-mark__name {
+  font-family: var(--font-serif);
+  font-size: var(--step-1);
+  letter-spacing: 0.5em;
+}
+
+.chapter-mark__time {
+  font-size: 0.6875rem;
+  letter-spacing: 0.4em;
+  opacity: 0.75;
+  padding-top: var(--space-4);
+  border-right: 1px solid rgba(244, 242, 234, 0.4);
+  padding-right: var(--space-2);
+}
+
+.chapter-mark.is-changing {
+  opacity: 0;
+}
+
+/* ---- 章・ステップ ---- */
+.chapter {
+  position: relative;
+}
+
+.step {
+  min-height: 100vh;
+  min-height: 100svh;
+  display: flex;
+  align-items: center;
+  padding: var(--space-8) 0;
+  padding-left: clamp(8rem, 13vw, 14rem);
+  padding-right: clamp(6rem, 12vw, 12rem);
+}
+
+.step + .step {
+  margin-top: 30vh;
+}
+
+.chapter + .chapter {
+  margin-top: 40vh;
+}
+
+.step--last {
+  min-height: 120vh;
+}
+
+/* ---- ヒーロー ---- */
+.hero {
+  min-height: 100vh;
+  min-height: 100svh;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: end;
+  gap: var(--space-6);
+  padding: var(--space-8) clamp(6rem, 12vw, 12rem) clamp(var(--space-6), 7vh, var(--space-8)) clamp(8rem, 13vw, 14rem);
+  position: relative;
+}
+
+.hero::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(20deg, var(--scene-scrim) 0%, color-mix(in srgb, var(--scene-scrim) 70%, transparent) 30%, transparent 62%);
+  pointer-events: none;
+  z-index: -1;
+}
+
+/* ---- 出典 ---- */
+.sources {
+  position: relative;
+  background: var(--surface-strong);
+  border-top: 1px solid var(--border);
+  padding: var(--space-8) clamp(var(--space-5), 13vw, 14rem);
+}
+
+.sources__inner {
+  max-width: 62rem;
+}
+
+/* ---- スマホ ---- */
+@media (max-width: 767px) {
+  .rail {
+    left: 0;
+    right: 0;
+    top: 0;
+    transform: none;
+    flex-direction: column;
+    gap: 0;
+  }
+
+  .rail ol {
+    display: none;
+  }
+
+  .rail__progress {
+    width: 100%;
+    height: 2px;
+  }
+
+  .rail__progress span {
+    height: 2px;
+    width: 0;
+  }
+
+  .chapter-mark {
+    writing-mode: horizontal-tb;
+    top: calc(var(--space-4) + 44px + var(--space-2));
+    right: var(--space-4);
+    transform: none;
+    gap: var(--space-2);
+    align-items: baseline;
+  }
+
+  .chapter-mark__no {
+    font-size: 1.75rem;
+    text-orientation: mixed;
+  }
+
+  .chapter-mark__name {
+    font-size: 0.875rem;
+    letter-spacing: 0.2em;
+  }
+
+  .chapter-mark__time {
+    display: none;
+  }
+
+  .step {
+    align-items: flex-end;
+    padding: 46svh var(--space-3) var(--space-5);
+  }
+
+  .step + .step {
+    margin-top: 20vh;
+  }
+
+  .chapter + .chapter {
+    margin-top: 30vh;
+  }
+
+  .hero {
+    grid-template-columns: 1fr;
+    padding: 30svh var(--space-4) var(--space-6);
+    align-content: end;
+  }
+
+  .hero::before {
+    background: linear-gradient(0deg, var(--scene-scrim) 0%, color-mix(in srgb, var(--scene-scrim) 80%, transparent) 45%, transparent 75%);
+  }
+
+  .sources {
+    padding: var(--space-7) var(--space-4);
+  }
+}
+
+/* 出典セクション（紙面）に入ったら、固定要素をテーマの色へ */
+body.is-paper .masthead__title,
+body.is-paper .chapter-mark,
+body.is-paper .rail {
+  text-shadow: none;
+}
+
+body.is-paper {
+  --scene-fg: var(--foreground);
+  --scene-muted: var(--muted);
+  --scene-accent: var(--accent);
+  --scene-scrim: var(--background);
+}
+
+/* 表紙の文字は 3D の上に直接載るので、テーマに関係なく場面用の色で組む */
+.hero {
+  --foreground: var(--scene-fg);
+  --muted: var(--scene-muted);
+  --accent: var(--scene-accent);
+  --border: rgba(244, 242, 234, 0.16);
+  --border-strong: rgba(244, 242, 234, 0.42);
+  color: var(--scene-fg);
+}
