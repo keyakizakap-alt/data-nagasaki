@@ -27,6 +27,12 @@ npm run preview    # dist/ を確認
 - 加工済みデータ（`public/data/`、約 2.9MB）はリポジトリに含めているので、データの再取得なしで動きます。
 - URL に `?debug` を付けると、コンソールから `window.__app` でシーンの状態を触れます。
 
+## 公開（GitHub Pages）
+
+`.github/workflows/pages.yml` が、`main` への push のたびにビルドして GitHub Pages に公開します（PR ではビルドの確認だけ）。
+初回だけ、リポジトリの Settings → Pages で Source を「GitHub Actions」にしてください。
+公開先は `https://keyakizakap-alt.github.io/data-nagasaki/` です。ファイルは相対パスで読むので、サブパスでもそのまま動きます。
+
 ## データの再取得
 
 ```bash
