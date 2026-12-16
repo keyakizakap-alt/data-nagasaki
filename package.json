@@ -9,7 +9,7 @@
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview",
     "typecheck": "tsc --noEmit",
-    "data": "cd scripts/data && python3 fetch_terrain.py && python3 build_population.py && python3 build_geo.py && python3 build_census.py && python3 build_fisheries.py"
+    "data": "cd scripts/data && python3 fetch_terrain.py && python3 build_population.py && python3 build_geo.py && python3 build_census.py && python3 build_fisheries.py && python3 build_migration.py"
   },
   "dependencies": {
     "three": "^0.187.0"

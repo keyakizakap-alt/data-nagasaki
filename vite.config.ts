@@ -6,11 +6,13 @@ export default defineConfig({
   build: {
     target: 'es2022',
     chunkSizeWarningLimit: 900,
-    // 2 ページ構成：写真の地形で読む版（index）と点群の版（point）
+    // 写真の地形で読む版（index）、点群の版（point）、墨の版（ink）、ちゃんぽんの作品（noodle）
     rolldownOptions: {
       input: {
         main: resolve(import.meta.dirname, 'index.html'),
-        point: resolve(import.meta.dirname, 'point.html'), ink: resolve(import.meta.dirname, 'ink.html'),
+        point: resolve(import.meta.dirname, 'point.html'),
+        ink: resolve(import.meta.dirname, 'ink.html'),
+        noodle: resolve(import.meta.dirname, 'noodle.html'),
       },
     },
   },
