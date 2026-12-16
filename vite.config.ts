@@ -10,7 +10,7 @@ export default defineConfig({
     rolldownOptions: {
       input: {
         main: resolve(import.meta.dirname, 'index.html'),
-        point: resolve(import.meta.dirname, 'point.html'),
+        point: resolve(import.meta.dirname, 'point.html'), ink: resolve(import.meta.dirname, 'ink.html'),
       },
     },
   },

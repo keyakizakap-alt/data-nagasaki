@@ -409,6 +409,22 @@ body.is-paper {
   .masthead__title span {
     display: none;
   }
+
+  .masthead__tools {
+    gap: var(--space-1, 0.25rem);
+  }
+
+  .tool {
+    padding: 0 0.55rem;
+    letter-spacing: 0.04em;
+  }
+}
+
+@media (max-width: 360px) {
+  .tool {
+    padding: 0 0.4rem;
+    letter-spacing: 0;
+  }
 }
 
 .masthead__title,
