@@ -1,0 +1,911 @@
+/* 麺がのびる前に — 和紙に墨で描いたちゃんぽん。墨と朱だけ。文章は縦組み */
+:root {
+  --paper: #f2eee4;
+  --ink: #1b1916;
+  --muted: #59544c;
+  --rule: rgba(27, 25, 22, 0.2);
+  --accent: #c8341a;
+  --accent-ink: #fbf7ee;
+  --f-mincho: 'Shippori Mincho B1', 'Hiragino Mincho ProN', 'Yu Mincho', serif;
+  --f-gothic: 'Zen Kaku Gothic New', 'Hiragino Sans', 'Yu Gothic', sans-serif;
+  --small: 0.8125rem;
+  --body: 1rem;
+  --head: clamp(1.75rem, 2.6vw, 2.75rem);
+  --poster: clamp(3.5rem, 8.5vh, 7.5rem);
+  color-scheme: light;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) {
+    --paper: #121211;
+    --ink: #e6e1d6;
+    --muted: #a49e93;
+    --rule: rgba(230, 225, 214, 0.2);
+    --accent: #ff6a4d;
+    --accent-ink: #121211;
+    color-scheme: dark;
+  }
+}
+
+:root[data-theme='dark'] {
+  --paper: #121211;
+  --ink: #e6e1d6;
+  --muted: #a49e93;
+  --rule: rgba(230, 225, 214, 0.2);
+  --accent: #ff6a4d;
+  --accent-ink: #121211;
+  color-scheme: dark;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  background: var(--paper);
+}
+
+body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--f-mincho);
+  font-weight: 500;
+  font-size: var(--body);
+  line-height: 1.9;
+  line-break: strict;
+  -webkit-font-smoothing: antialiased;
+}
+
+a {
+  color: inherit;
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+
+#stage {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  z-index: 0;
+}
+
+/* ---- 刷り紙の見当（トンボ）---- */
+.nd-sheet {
+  position: fixed;
+  inset: 14px;
+  z-index: 1;
+  pointer-events: none;
+}
+
+.nd-sheet i {
+  position: absolute;
+  width: 22px;
+  height: 22px;
+  border-color: var(--rule);
+  border-style: solid;
+  border-width: 0;
+}
+
+.nd-sheet i:nth-child(1) { top: 0; left: 0; border-top-width: 1px; border-left-width: 1px; }
+.nd-sheet i:nth-child(2) { top: 0; right: 0; border-top-width: 1px; border-right-width: 1px; }
+.nd-sheet i:nth-child(3) { bottom: 0; left: 0; border-bottom-width: 1px; border-left-width: 1px; }
+.nd-sheet i:nth-child(4) { bottom: 0; right: 0; border-bottom-width: 1px; border-right-width: 1px; }
+
+/* ---- 読み込み ---- */
+.nd-loader {
+  position: fixed;
+  inset: 0;
+  z-index: 20;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 1.25rem;
+  background: var(--paper);
+  transition: opacity 0.9s ease, visibility 0.9s;
+}
+
+.nd-loader.is-done {
+  opacity: 0;
+  visibility: hidden;
+}
+
+.nd-loader__text {
+  margin: 0;
+  writing-mode: vertical-rl;
+  font-size: 1.125rem;
+  letter-spacing: 0.3em;
+}
+
+.nd-loader__line {
+  width: 1px;
+  height: 18vh;
+  background: var(--rule);
+  overflow: hidden;
+}
+
+.nd-loader__line span {
+  display: block;
+  width: 100%;
+  height: 100%;
+  background: var(--ink);
+  transform-origin: top;
+  transform: scaleY(var(--p, 0));
+  transition: transform 0.4s ease;
+}
+
+/* ---- 上の帯 ---- */
+.nd-top {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 10;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+  padding: 1.25rem clamp(1.25rem, 3vw, 2.5rem);
+  pointer-events: none;
+}
+
+.nd-top > * {
+  pointer-events: auto;
+}
+
+.nd-top__title {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.75rem;
+  min-height: 44px;
+  text-decoration: none;
+  font-weight: 700;
+  font-size: 1rem;
+  letter-spacing: 0.12em;
+  white-space: nowrap;
+}
+
+.nd-seal {
+  display: inline-grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  background: var(--accent);
+  color: var(--accent-ink);
+  font-size: 0.625rem;
+  font-weight: 800;
+  line-height: 1.05;
+  letter-spacing: 0;
+  writing-mode: vertical-rl;
+  border-radius: 2px;
+}
+
+.nd-top__nav {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+  font-family: var(--f-gothic);
+  font-size: var(--small);
+}
+
+.nd-link,
+.nd-tool {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  min-width: 44px;
+  padding: 0 0.75rem;
+  border: 0;
+  background: none;
+  color: var(--ink);
+  font: inherit;
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.nd-link:hover,
+.nd-tool:hover {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+.nd-tool {
+  border-left: 1px solid var(--rule);
+}
+
+/* ---- 凡例 ---- */
+.nd-legend {
+  position: fixed;
+  left: clamp(1.25rem, 3vw, 2.5rem);
+  top: 5.25rem;
+  z-index: 10;
+  max-width: 20rem;
+  padding: 0.85rem 1rem 0.8rem;
+  background: var(--paper);
+  border: 1px solid var(--rule);
+  font-family: var(--f-gothic);
+  font-size: var(--small);
+  line-height: 1.55;
+  transition: opacity 0.35s ease, visibility 0.35s;
+}
+
+.nd-legend[data-mode='none'],
+.nd-legend.is-quiet {
+  opacity: 0;
+  visibility: hidden;
+}
+
+.nd-legend p {
+  margin: 0;
+}
+
+.nd-legend__row {
+  display: none;
+  gap: 0.35rem;
+}
+
+.nd-legend__row--sub {
+  margin-top: 0.45rem;
+  padding-top: 0.45rem;
+  border-top: 1px solid var(--rule);
+}
+
+.nd-legend[data-mode='map'] [data-for~='map'],
+.nd-legend[data-mode='back'] [data-for~='back'],
+.nd-legend[data-mode='age'] [data-for~='age'],
+.nd-legend[data-mode='rim'] [data-for~='rim'] {
+  display: grid;
+}
+
+.nd-legend__rule {
+  font-family: var(--f-mincho);
+  font-weight: 700;
+  font-size: 0.9375rem;
+}
+
+.nd-legend__scale {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  color: var(--muted);
+}
+
+.nd-legend__scale svg {
+  width: 8.5rem;
+  height: 14px;
+  color: var(--ink);
+}
+
+.nd-legend__pale {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+}
+
+.nd-legend__pale i {
+  width: 2.2rem;
+  height: 3px;
+  border-radius: 2px;
+  background: color-mix(in srgb, var(--ink) 38%, var(--paper));
+}
+
+.nd-legend__note {
+  color: var(--muted);
+}
+
+/* ---- 絵の上の名前 ---- */
+.nd-marks {
+  position: fixed;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.nd-marks > span {
+  position: absolute;
+  left: 0;
+  top: 0;
+  opacity: 0;
+  transition: opacity 0.4s ease;
+  will-change: transform;
+}
+
+.nd-marks > span.is-on {
+  opacity: 1;
+}
+
+/* 墨の上でも読めるよう、文字の外側に紙の色を敷く */
+.nd-place,
+.nd-age,
+.nd-age-end,
+.nd-age-row,
+.nd-rim {
+  white-space: nowrap;
+  paint-order: stroke fill;
+  -webkit-text-stroke: 4px var(--paper);
+}
+
+.nd-place {
+  font-weight: 700;
+  font-size: 0.9375rem;
+  letter-spacing: 0.08em;
+  line-height: 1;
+}
+
+.nd-place::before {
+  content: '';
+  position: absolute;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--ink);
+  box-shadow: 0 0 0 2px var(--paper);
+}
+
+/* 文字は点の外側に置く。点は (0,0) */
+.nd-place[data-anchor='n'] { translate: -50% calc(-100% - 10px); }
+.nd-place[data-anchor='n']::before { left: calc(50% - 2.5px); bottom: -12.5px; }
+.nd-place[data-anchor='s'] { translate: -50% 10px; }
+.nd-place[data-anchor='s']::before { left: calc(50% - 2.5px); top: -12.5px; }
+.nd-place[data-anchor='e'] { translate: 10px -50%; }
+.nd-place[data-anchor='e']::before { left: -12.5px; top: calc(50% - 2.5px); }
+.nd-place[data-anchor='w'] { translate: calc(-100% - 10px) -50%; }
+.nd-place[data-anchor='w']::before { right: -12.5px; top: calc(50% - 2.5px); }
+
+.nd-age {
+  font-family: var(--f-gothic);
+  font-size: var(--small);
+  line-height: 1.4;
+  color: var(--ink);
+}
+
+/* (0,0) は麺の山の上端。上へ引出線をのばし、その先に文字 */
+.nd-age::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: 1px;
+  height: var(--lead, 40px);
+  background: var(--ink);
+  opacity: 0.55;
+}
+
+.nd-age span {
+  position: absolute;
+  bottom: calc(var(--lead, 40px) - 0.2em);
+}
+
+.nd-age[data-side='left'] span { right: 6px; }
+.nd-age[data-side='right'] span { left: 6px; }
+
+.nd-age-end,
+.nd-age-row {
+  font-family: var(--f-gothic);
+  font-size: var(--small);
+  color: var(--muted);
+  line-height: 1.4;
+}
+
+.nd-age-end[data-end='finish'],
+.nd-age-row { translate: -100% 0; }
+
+.nd-rim {
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  line-height: 1;
+}
+
+.nd-rim[data-rim='start'] {
+  translate: -50% calc(-100% - 12px);
+  font-family: var(--f-gothic);
+  font-weight: 500;
+  font-size: var(--small);
+  color: var(--muted);
+}
+
+.nd-rim[data-rim='spring'] {
+  translate: 16px -50%;
+  font-size: var(--head);
+}
+
+/* ---- 章 ---- */
+main {
+  position: relative;
+  z-index: 3;
+  overflow-x: clip;
+}
+
+.nd-step {
+  position: relative;
+  min-height: 150vh;
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  padding: 6rem clamp(1.5rem, 6vw, 6rem) 6rem;
+  pointer-events: none;
+}
+
+.nd-step--hero {
+  min-height: 100vh;
+}
+
+.nd-copy {
+  position: relative;
+  writing-mode: vertical-rl;
+  text-orientation: mixed;
+  font-feature-settings: 'vpal' 1;
+  max-height: min(78vh, 40rem);
+  pointer-events: auto;
+}
+
+/* 墨の上でも読めるよう、紙の色を薄く敷く */
+.nd-copy::before {
+  content: '';
+  position: absolute;
+  inset: -3rem -3.5rem;
+  z-index: -1;
+  background: radial-gradient(closest-side, color-mix(in srgb, var(--paper) 90%, transparent) 62%, transparent);
+  pointer-events: none;
+}
+
+.nd-title,
+.nd-lead,
+.nd-h {
+  word-break: auto-phrase;
+}
+
+.nd-title {
+  margin: 0 0 0 1.5rem;
+  font-size: var(--poster);
+  font-weight: 800;
+  line-height: 1.1;
+  letter-spacing: 0.08em;
+}
+
+.nd-lead {
+  margin: 0 0 0 1.25rem;
+  font-size: var(--head);
+  font-weight: 700;
+  line-height: 1.6;
+  letter-spacing: 0.06em;
+}
+
+.nd-kicker {
+  margin: 0 0 0 1.25rem;
+  font-family: var(--f-gothic);
+  font-size: var(--small);
+  letter-spacing: 0.2em;
+  color: var(--muted);
+  border-right: 1px solid var(--rule);
+  padding-right: 0.6rem;
+}
+
+.nd-h {
+  margin: 0 0 0 1.25rem;
+  font-size: var(--head);
+  font-weight: 800;
+  line-height: 1.55;
+  letter-spacing: 0.06em;
+}
+
+.nd-body {
+  margin: 0;
+  max-height: 24em;
+  text-wrap: pretty;
+  font-size: var(--body);
+  line-height: 2.1;
+  letter-spacing: 0.08em;
+}
+
+/* ---- 最後：朱の数字 ---- */
+.nd-step--end {
+  min-height: 190vh;
+  align-items: center;
+  justify-content: center;
+}
+
+.nd-end {
+  position: relative;
+  display: grid;
+  grid-template-columns: auto auto;
+  grid-template-areas:
+    'num ask'
+    'cap ask'
+    'name ask'
+    'sign ask';
+  /* 円相（main.ts の placeEnd）が数字の「人」にかからない間を取る */
+  column-gap: clamp(6rem, 12vw, 11rem);
+  align-items: start;
+  pointer-events: auto;
+}
+
+.nd-end p {
+  margin: 0;
+}
+
+.nd-end__number {
+  grid-area: num;
+  display: flex;
+  align-items: baseline;
+  gap: 0.15em;
+  color: var(--accent);
+  font-size: clamp(4.5rem, 12vw, 11.5rem);
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: 0.01em;
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: 'palt' 1;
+}
+
+.nd-end__unit {
+  font-size: 0.3em;
+  letter-spacing: 0;
+}
+
+.nd-end__cap,
+.nd-end__name {
+  /* 語の途中で折り返さない（「移っ／た」「と／いう」を避ける） */
+  word-break: auto-phrase;
+  text-wrap: pretty;
+}
+
+.nd-nobr {
+  white-space: nowrap;
+}
+
+.nd-end__cap {
+  grid-area: cap;
+  margin-top: 1.75rem !important;
+  max-width: 30em;
+  font-size: 1.0625rem;
+  line-height: 2;
+  letter-spacing: 0.06em;
+}
+
+.nd-end__name {
+  grid-area: name;
+  margin-top: 2.25rem !important;
+  padding-top: 1.1rem;
+  max-width: 30em;
+  border-top: 1px solid var(--rule);
+  font-family: var(--f-gothic);
+  font-size: var(--small);
+  line-height: 1.9;
+  color: var(--muted);
+}
+
+.nd-end__sign {
+  grid-area: sign;
+  margin-top: 1.25rem !important;
+  font-size: var(--small);
+  font-family: var(--f-gothic);
+  letter-spacing: 0.2em;
+  color: var(--muted);
+}
+
+.nd-end__ask {
+  grid-area: ask;
+  writing-mode: vertical-rl;
+  font-feature-settings: 'vpal' 1;
+  font-size: clamp(2.5rem, 5.2vw, 4.75rem);
+  font-weight: 800;
+  line-height: 1.35;
+  letter-spacing: 0.12em;
+  align-self: center;
+}
+
+/* ---- 読み方・出典（動かない場所）---- */
+.nd-notes {
+  position: relative;
+  z-index: 4;
+  padding: 7rem clamp(1.5rem, 8vw, 8rem) 8rem;
+  background: var(--paper);
+  border-top: 1px solid var(--rule);
+}
+
+.nd-notes__title {
+  margin: 0 0 2.5rem;
+  font-size: var(--head);
+  font-weight: 800;
+  letter-spacing: 0.06em;
+}
+
+.nd-notes__list {
+  max-width: 46rem;
+  margin: 0 0 3rem;
+}
+
+.nd-notes__list div {
+  display: grid;
+  grid-template-columns: 7rem 1fr;
+  gap: 1rem;
+  padding: 1.1rem 0;
+  border-top: 1px solid var(--rule);
+}
+
+.nd-notes__list dt {
+  font-weight: 700;
+}
+
+.nd-notes__list dd {
+  margin: 0;
+  line-height: 1.9;
+}
+
+.nd-sources {
+  max-width: 46rem;
+  font-family: var(--f-gothic);
+  font-size: var(--small);
+  line-height: 1.8;
+  color: var(--muted);
+  border-top: 1px solid var(--rule);
+  padding-top: 1rem;
+}
+
+.nd-sources summary {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--ink);
+  cursor: pointer;
+}
+
+.nd-sources ol {
+  padding-left: 1.25rem;
+}
+
+.nd-sources a {
+  color: var(--ink);
+  overflow-wrap: anywhere;
+}
+
+.nd-table {
+  width: 100%;
+  margin: 1rem 0 1.25rem;
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink);
+}
+
+.nd-table caption {
+  text-align: left;
+  padding-bottom: 0.5rem;
+  color: var(--muted);
+}
+
+.nd-table th,
+.nd-table td {
+  padding: 0.35rem 0.5rem;
+  border-bottom: 1px solid var(--rule);
+  text-align: right;
+  font-weight: 400;
+}
+
+.nd-table th:first-child {
+  text-align: left;
+}
+
+.nd-table thead th {
+  font-weight: 700;
+  color: var(--muted);
+}
+
+.nd-table tfoot th,
+.nd-table tfoot td {
+  font-weight: 700;
+  border-bottom: 0;
+  border-top: 1px solid var(--ink);
+}
+
+.nd-noscript {
+  position: fixed;
+  inset: auto 1rem 1rem;
+  z-index: 30;
+}
+
+/* ---- スマホと縦長のタブレット（story.ts の isNarrow と揃える） ---- */
+@media (max-width: 767px), (max-width: 1023px) and (orientation: portrait) {
+  :root {
+    --head: 1.5rem;
+    /* 320px 幅でも題名が1行に収まるように */
+    --poster: clamp(2.1rem, 10.5vw, 2.6rem);
+    --body: 0.9375rem;
+  }
+
+  .nd-top {
+    padding: 0.75rem 1rem;
+  }
+
+  .nd-top__title {
+    font-size: 0.875rem;
+    gap: 0.5rem;
+  }
+
+  .nd-link {
+    display: none;
+  }
+
+  /* 横組みにして画面の下へ。絵は上に寄せる */
+  .nd-step {
+    align-items: flex-end;
+    padding: 5rem 1.25rem calc(25vh + 7rem);
+  }
+
+  .nd-step--hero {
+    min-height: 100svh;
+    padding-bottom: 3rem;
+  }
+
+  .nd-copy {
+    writing-mode: horizontal-tb;
+    width: 100%;
+    max-height: none;
+  }
+
+  .nd-copy::before {
+    inset: -3.5rem -1.25rem -1.25rem;
+    background: linear-gradient(to bottom, transparent, color-mix(in srgb, var(--paper) 94%, transparent) 3.25rem);
+  }
+
+  .nd-title {
+    margin: 0 0 0.5rem;
+    letter-spacing: 0.04em;
+  }
+
+  .nd-lead,
+  .nd-h {
+    margin: 0 0 0.6rem;
+    line-height: 1.5;
+    letter-spacing: 0.02em;
+  }
+
+  .nd-kicker {
+    margin: 0 0 0.6rem;
+    padding: 0 0 0.4rem;
+    border-right: 0;
+    border-bottom: 1px solid var(--rule);
+    letter-spacing: 0.12em;
+  }
+
+  .nd-body {
+    max-height: none;
+    line-height: 1.85;
+    letter-spacing: 0.04em;
+  }
+
+  .nd-legend {
+    top: auto;
+    left: 1rem;
+    right: 1rem;
+    bottom: 0.75rem;
+    max-width: none;
+    padding: 0.55rem 0.8rem 0.5rem;
+    font-size: 0.75rem;
+  }
+
+  .nd-legend__rule {
+    font-size: 0.8125rem;
+  }
+
+  .nd-legend__scale svg {
+    flex: 1;
+  }
+
+  .nd-step--end {
+    min-height: 170svh;
+    padding: 6rem 1.25rem 8rem;
+    align-items: center;
+  }
+
+  .nd-end {
+    grid-template-columns: 1fr;
+    grid-template-areas:
+      'num'
+      'cap'
+      'ask'
+      'name'
+      'sign';
+    width: 100%;
+  }
+
+  .nd-end__number {
+    font-size: clamp(3.75rem, 19vw, 5.5rem);
+  }
+
+  .nd-end__cap {
+    margin-top: 1.25rem !important;
+    font-size: 1rem;
+  }
+
+  .nd-end__ask {
+    writing-mode: horizontal-tb;
+    justify-self: center;
+    margin: 4.75rem 0 4.25rem !important;
+    font-size: 2.5rem;
+    line-height: 1.3;
+    letter-spacing: 0.06em;
+  }
+
+  .nd-notes {
+    padding: 5rem 1.25rem 6rem;
+  }
+
+  .nd-notes__list div {
+    grid-template-columns: 1fr;
+    gap: 0.25rem;
+  }
+
+  .nd-place {
+    font-size: 0.8125rem;
+  }
+
+  .nd-age,
+  .nd-age-end,
+  .nd-age-row {
+    font-size: 0.75rem;
+  }
+
+  .nd-rim[data-rim='spring'] {
+    translate: 10px -50%;
+  }
+}
+
+/* 縦長のタブレット：横組みの行が長くなりすぎないように */
+@media (min-width: 600px) and (max-width: 1023px) and (orientation: portrait) {
+  .nd-copy {
+    max-width: 34rem;
+    margin-right: auto;
+  }
+
+  .nd-end {
+    max-width: 34rem;
+    margin-inline: auto;
+  }
+
+  .nd-legend {
+    right: auto;
+    max-width: 24rem;
+  }
+}
+
+/* 背の低いスマホ：最後の章が画面に収まるように詰める */
+@media (max-width: 767px) and (max-height: 700px) {
+  .nd-end__number {
+    font-size: clamp(3.25rem, 17vw, 4.5rem);
+  }
+
+  .nd-end__cap {
+    margin-top: 0.75rem !important;
+    font-size: 0.9375rem;
+    line-height: 1.85;
+  }
+
+  /* 円相の半径は文字の幅で決まる（main.ts の placeEnd）。字を小さくし、その分だけ上下を空ける */
+  .nd-end__ask {
+    margin: 4.4rem 0 4rem !important;
+    font-size: 1.875rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .nd-loader,
+  .nd-loader__line span,
+  .nd-legend,
+  .nd-marks > span {
+    transition: none;
+  }
+}
+
+.no-webgl #stage {
+  opacity: 0.92;
+}

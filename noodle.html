@@ -1,0 +1,195 @@
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>麺がのびる前に — ちゃんぽんの麺で描く、長崎を出ていく人</title>
+    <meta name="description" content="ちゃんぽんは、故郷を離れて長崎に来た若者のために生まれた。いま、長崎の若者が県の外へのびていく。国の人口移動の統計を、和紙に墨で描いたちゃんぽんの麺で見せる作品です。" />
+    <meta name="theme-color" content="#121211" media="(prefers-color-scheme: dark)" />
+    <meta name="theme-color" content="#f2eee4" media="(prefers-color-scheme: light)" />
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23f2eee4'/%3E%3Ccircle cx='16' cy='16' r='11' fill='none' stroke='%231b1916' stroke-width='3'/%3E%3Cpath d='M9 15c3-3 5 3 8 0s5 3 7 0' fill='none' stroke='%231b1916' stroke-width='1.6'/%3E%3Cpath d='M12 21a4 3 0 0 1 8 0' fill='none' stroke='%23c8341a' stroke-width='2'/%3E%3C/svg%3E" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Shippori+Mincho+B1:wght@500;700;800&family=Zen+Kaku+Gothic+New:wght@400;500;700&display=swap" rel="stylesheet" />
+    <script>
+      (function () {
+        try {
+          var t = localStorage.getItem('theme');
+          if (t === 'light' || t === 'dark') document.documentElement.dataset.theme = t;
+        } catch (e) {}
+      })();
+    </script>
+  </head>
+  <body class="nd">
+    <!--
+      VOICE    長崎を出た人に、家の台所から話しかけるように。短く、説明しすぎない
+      IDEA     和紙に墨で描いたちゃんぽん。麺＝人の流れ、丼の縁＝一年の暦。四隅に見当（トンボ）
+      PICTURE  墨の円相の丼と、からまる麺、朱の縁のかまぼこ。画面の左から中央を占める
+      COLOUR / TYPE  「にじむ長崎」と同じ生成りの紙・墨・朱。Shippori Mincho B1 の縦組みと、小さな文字に Zen Kaku Gothic New
+      LAYOUT   絵を全面に敷き、文章は右端に縦組み。最後だけ朱の数字を横に大きく
+    -->
+    <div class="nd-loader" id="loader" role="status" aria-live="polite">
+      <p class="nd-loader__text" id="loader-note">湯をわかしています</p>
+      <div class="nd-loader__line"><span id="loader-bar"></span></div>
+    </div>
+
+    <canvas id="stage" aria-hidden="true"></canvas>
+    <div class="nd-sheet" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+
+    <div class="nd-marks" id="marks" aria-hidden="true">
+      <span class="nd-place" data-pref="福岡県" data-anchor="n">福岡</span>
+      <span class="nd-place" data-pref="東京都" data-anchor="n">東京</span>
+      <span class="nd-place" data-pref="佐賀県" data-anchor="w">佐賀</span>
+      <span class="nd-place" data-pref="神奈川県" data-anchor="s">神奈川</span>
+      <span class="nd-place" data-pref="熊本県" data-anchor="e">熊本</span>
+      <span class="nd-place" data-pref="大阪府" data-anchor="n">大阪</span>
+      <span class="nd-age" data-age="18" data-side="left"><span>高校を出るころ</span></span>
+      <span class="nd-age" data-age="22" data-side="right"><span>学校を出て、働きはじめるころ</span></span>
+      <span class="nd-age-end" data-end="start">生まれる</span>
+      <span class="nd-age-end" data-end="finish">年を重ねる</span>
+      <span class="nd-age-row" data-row="out">長崎を出た人</span>
+      <span class="nd-age-row" data-row="in">長崎へ来た人</span>
+      <span class="nd-rim" data-rim="start">年のはじめ</span>
+      <span class="nd-rim" data-rim="spring">春</span>
+    </div>
+
+    <header class="nd-top">
+      <a class="nd-top__title" href="#top"><span class="nd-seal" aria-hidden="true">長崎</span>麺がのびる前に</a>
+      <nav class="nd-top__nav" aria-label="ほかの版">
+        <a class="nd-link" href="./">写真の地形で読む版</a>
+        <a class="nd-link" href="./point.html">点で読む版</a>
+        <a class="nd-link" href="./ink.html">墨で見る版</a>
+        <button class="nd-tool" id="theme-toggle" type="button" aria-label="表示テーマを切り替える"><span id="theme-label">自動</span></button>
+      </nav>
+    </header>
+
+    <aside class="nd-legend" id="legend" data-mode="none" aria-label="絵の読み方">
+      <div class="nd-legend__row" data-for="map back">
+        <p class="nd-legend__rule">麺の太さ ＝ そこへ移った人の多さ</p>
+        <p class="nd-legend__scale">
+          <span>少ない</span>
+          <svg viewBox="0 0 120 14" aria-hidden="true"><path d="M2 6.6 L113 2.4 Q119 7 113 11.6 L2 7.4 Z" fill="currentColor" /></svg>
+          <span>多い</span>
+        </p>
+      </div>
+      <div class="nd-legend__row nd-legend__row--sub" data-for="back">
+        <p class="nd-legend__pale"><i aria-hidden="true"></i>淡い麺 ＝ そこから長崎へ来た人</p>
+      </div>
+      <div class="nd-legend__row" data-for="age">
+        <p class="nd-legend__rule">麺の太さ ＝ その年ごろで移った人の多さ</p>
+        <p class="nd-legend__note">濃い麺は長崎を出た人、淡い麺は長崎へ来た人。左から右へ、年を重ねる</p>
+      </div>
+      <div class="nd-legend__row" data-for="rim">
+        <p class="nd-legend__rule">縁の太さ ＝ その月に長崎を出た人の多さ</p>
+        <p class="nd-legend__note">上から時計まわりに、年のはじめから終わりまで</p>
+      </div>
+    </aside>
+
+    <main id="top">
+      <section class="nd-step nd-step--hero" data-step="hero">
+        <div class="nd-copy">
+          <h1 class="nd-title">麺がのびる前に</h1>
+          <p class="nd-lead">ちゃんぽんの麺で、<br />長崎を出ていく人を描く。</p>
+          <p class="nd-body">国の人口移動の統計から描きました。数字は、最後にひとつだけ。読み進めると、麺がのびていきます。</p>
+        </div>
+      </section>
+
+      <section class="nd-step" data-step="origin">
+        <div class="nd-copy">
+          <p class="nd-kicker">はじまり</p>
+          <h2 class="nd-h">ちゃんぽんは、<br />故郷を離れた若者のために<br />生まれた。</h2>
+          <p class="nd-body">明治の後半、長崎の中華料理店「四海樓」の主人・陳平順が、中国から長崎へ学びに来ていた若者たちのために、安くて栄養があり、おなかいっぱいになる麺を考えた。それがはじまりとされています。</p>
+        </div>
+      </section>
+
+      <section class="nd-step" data-step="now">
+        <div class="nd-copy">
+          <p class="nd-kicker">いま</p>
+          <h2 class="nd-h">いまは、長崎の若者が、<br />麺のように県の外へのびていく。</h2>
+          <p class="nd-body">去年、長崎からほかの都道府県へ移った人を、行き先ごとの麺にしました。麺の太さは、そこへ移った人の多さ。移った人の半分ほどは、若い世代です。</p>
+        </div>
+      </section>
+
+      <section class="nd-step" data-step="where">
+        <div class="nd-copy">
+          <p class="nd-kicker">どこへ</p>
+          <h2 class="nd-h">いちばん太い麺は、<br />となりの福岡へ。</h2>
+          <p class="nd-body">次に太いのは、遠く離れた東京へ。佐賀、神奈川、熊本、大阪へも、太い麺がのびていく。</p>
+        </div>
+      </section>
+
+      <section class="nd-step" data-step="back">
+        <div class="nd-copy">
+          <p class="nd-kicker">戻る麺</p>
+          <h2 class="nd-h">戻ってくる麺もある。<br />けれど、出ていく麺より<br />細いことが多い。</h2>
+          <p class="nd-body">淡い麺は、ほかの都道府県から長崎へ移ってきた人。大分のように、戻る麺のほうが太い行き先もある。それでも多くの行き先で、出ていく麺のほうが太い。</p>
+        </div>
+      </section>
+
+      <section class="nd-step" data-step="age">
+        <div class="nd-copy">
+          <p class="nd-kicker">いつ</p>
+          <h2 class="nd-h">麺が太くなるのは、<br />高校を出るころと、<br />働きはじめるころ。</h2>
+          <p class="nd-body">左の端が生まれたとき。右へ進むほど、年を重ねる。その年ごろで長崎を出た人が多いほど、麺が太い。高校を出るころの麺は、長崎へ来る淡い麺よりずっと太い。</p>
+        </div>
+      </section>
+
+      <section class="nd-step" data-step="spring">
+        <div class="nd-copy">
+          <p class="nd-kicker">春</p>
+          <h2 class="nd-h">丼の縁は、<br />はじめから暦だった。</h2>
+          <p class="nd-body">上から時計まわりに、年のはじめから終わりまで。縁の太さは、その月に長崎を出ていった人の多さ。いちばん太いのは、春。卒業や就職で、住まいを移す季節です。</p>
+        </div>
+      </section>
+
+      <section class="nd-step nd-step--end" data-step="end" aria-labelledby="end-number">
+        <div class="nd-end">
+          <p class="nd-end__number" id="end-number"><span id="total-out">26,588</span><span class="nd-end__unit">人</span></p>
+          <p class="nd-end__cap">去年、長崎からほかの都道府県へ移った人。<br />太い麺も細い麺も、ひとりひとりが束になってできている。</p>
+          <p class="nd-end__name">ちゃんぽんの名は、「ご飯」を意味する中国のことばからきた、<span class="nd-nobr">という説がある。</span></p>
+          <p class="nd-end__ask">ちゃんと、<br />食べてる？</p>
+          <p class="nd-end__sign">麺が、のびる前に。</p>
+        </div>
+      </section>
+
+      <section class="nd-notes" id="notes" aria-labelledby="notes-title">
+        <h2 class="nd-notes__title" id="notes-title">この作品の読み方</h2>
+        <dl class="nd-notes__list">
+          <div><dt>麺の太さ</dt><dd>そこへ移った人の多さ。太さは人の数に比例させ、同じ場面の中では最後まで同じ決まりで描いています（地図・年齢・丼の縁で、太さの尺度は変えています）。細すぎて見えない麺は、見える太さにしたうえで、そのぶん淡くしています。</dd></div>
+          <div><dt>麺の行き先</dt><dd>各都道府県の県庁所在地（東京都は都庁）を、行き先の代表の点にしています。麺の曲がり方と、波打つ形は表現です。</dd></div>
+          <div><dt>淡い麺</dt><dd>その都道府県から長崎へ移ってきた人。出ていく麺と同じ決まりで太さを決め、反対側にふくらませています。</dd></div>
+          <div><dt>年齢の麺</dt><dd>年齢ごとの人の多さを、なめらかにつないで描いています。</dd></div>
+          <div><dt>丼の縁</dt><dd>月ごとに、長崎からほかの都道府県へ移った人の多さ。上から時計まわりに、年のはじめから。月と月の間は、なめらかにつないでいます。</dd></div>
+          <div><dt>丼の中</dt><dd>麺のからまり方、かまぼこ、湯気は表現で、データではありません。</dd></div>
+          <div><dt>数え方</dt><dd>住民基本台帳への届け出にもとづく、都道府県をまたぐ引っ越し。県内の引っ越しと、国外との移動は含みません。日本人と外国人の両方を含みます。</dd></div>
+          <div><dt>ちゃんぽん</dt><dd>はじまりは、四海樓・農林水産省・長崎市の説明にもとづきます。名前の由来には、ほかの説もあります。</dd></div>
+        </dl>
+        <details class="nd-sources">
+          <summary>数字と出典（数字を含みます）</summary>
+          <div class="nd-sources__body">
+            <p>「去年」は2025年（令和7年）の1年間です。移動者は日本人と外国人の合計。</p>
+            <table class="nd-table">
+              <caption>長崎県と行き先の都道府県の間の移動（2025年・人）</caption>
+              <thead><tr><th scope="col">都道府県</th><th scope="col">長崎県から移った人</th><th scope="col">長崎県へ来た人</th></tr></thead>
+              <tbody id="od-rows"></tbody>
+              <tfoot><tr><th scope="row">すべての都道府県</th><td id="od-out">26,588</td><td id="od-in">20,980</td></tr></tfoot>
+            </table>
+            <p id="facts">転出が多い月：3月 7,090人、4月 4,568人（年間の約44%）。年齢では18歳 2,184人（同じ年齢で来た人 810人）、22歳 2,133人（同 1,301人）。15〜29歳が転出の約53%。</p>
+            <ol>
+              <li>総務省統計局「住民基本台帳人口移動報告 2025年（令和7年）結果」表7-1・8-1・8-2・9-1・9-2 ／ <a href="https://www.e-stat.go.jp/stat-search/files?toukei=00200523&amp;tstat=000000070001">e-stat.go.jp</a> ／ 公式 ／ 取得日 2026年12月16日</li>
+              <li>国土地理院「地理院タイル 標高タイル（dem_png）」（日本列島の形） ／ <a href="https://maps.gsi.go.jp/development/ichiran.html">maps.gsi.go.jp</a> ／ 公式 ／ 取得日 2026年12月16日</li>
+              <li>国土地理院「住所検索API」（県庁所在地の位置） ／ <a href="https://msearch.gsi.go.jp/address-search/AddressSearch?q=%E9%95%B7%E5%B4%8E%E7%9C%8C%E9%95%B7%E5%B4%8E%E5%B8%82">msearch.gsi.go.jp</a> ／ 公式 ／ 取得日 2026年12月16日</li>
+              <li>四海樓「四海樓の歴史」「ちゃんぽん・皿うどん」（1899年創業、初代・陳平順。名前は福建語の挨拶「シャポン」〔ご飯を食べる〕からとする） ／ <a href="https://shikairou.com/history/">shikairou.com/history/</a>・<a href="https://shikairou.com/champon/">shikairou.com/champon/</a> ／ 店の公式 ／ 取得日 2026年12月16日</li>
+              <li>農林水産省「うちの郷土料理 ちゃんぽん 長崎県」（名前は「喰飯（シャンポン）」由来説とポルトガル語由来説を併記） ／ <a href="https://www.maff.go.jp/j/keikaku/syokubunka/k_ryouri/search_menu/menu/46_8_nagasaki.html">maff.go.jp</a> ／ 公式 ／ 取得日 2026年12月16日</li>
+              <li>長崎市公式観光サイト「THE スタンダード 定番グルメ豆知識【長崎ちゃんぽん・皿うどん】」 ／ <a href="https://www.at-nagasaki.jp/gourmet/the-standerd-trivia/3014/index.html">at-nagasaki.jp</a> ／ 公式 ／ 取得日 2026年12月16日</li>
+            </ol>
+            <p>統計の「年齢」がいつの時点のものか（引っ越した時点か）は、公式の説明で確かめられていません【未確認】。そのため本文では「高校を出るころ」のように、幅のある言い方にしています。</p>
+          </div>
+        </details>
+      </section>
+    </main>
+
+    <noscript><p class="nd-noscript">絵の表示には JavaScript が必要です。文章はそのまま読めます。</p></noscript>
+    <script type="module" src="/src/noodle/main.ts"></script>
+  </body>
+</html>
